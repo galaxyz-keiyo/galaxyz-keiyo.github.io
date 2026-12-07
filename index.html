@@ -18,6 +18,8 @@ header{height:52px;background:#fff;border-bottom:1px solid #DADCE0;display:flex;
 nav{position:sticky;top:0;z-index:5;background:#1A1A1A;display:flex;overflow-x:auto}
 nav button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:13px;padding:12px 6px;white-space:nowrap;cursor:pointer}
 nav button.on{background:#F97709;color:#1A1A1A;font-weight:700}
+.bdg{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#B3261E;color:#fff;font-size:11px;font-weight:700;margin-left:4px;padding:0 5px;vertical-align:1px}
+nav button.on .bdg{background:#fff;color:#B3261E}
 main{padding:12px;display:flex;flex-direction:column;gap:10px}
 h2{font-size:16px;margin:0}h3{font-size:14px;margin:6px 0 0}
 .box{background:#fff;border:1px solid #DADCE0;border-radius:6px}
@@ -86,10 +88,14 @@ function yearName(y){var m=String(y).match(/^R(\d+)$/);return m?'令和'+m[1]+'�
 function outs(s){var t=String(s).trim();if(!t)return 0;var p=t.split('.');return (parseInt(p[0],10)||0)*3+(parseInt(p[1]||'0',10)||0);}
 function ip(o){return Math.floor(o/3)+(o%3?'.'+(o%3):'');}
 
-function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===TAB?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');}
-function go(t){TAB=t;nav();render();window.scrollTo(0,0);try{history.replaceState(null,'','?p='+t);}catch(e){}}
+// 自分の要対応（未回答・仮）の数
+function todo(){if(!D||!ME.name)return 0;var now=new Date(),n=0;
+  upcoming().forEach(function(r){if(!takesAtt(r)||canceled(r))return;var dl=deadline(r);if(dl&&now>dl)return;
+    var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];if(!v||v==='出席（仮）')n++;});return n;}
+function nav(){var k=todo();document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===TAB?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='schedule'&&k?'<span class="bdg">'+k+'</span>':'')+'</button>';}).join('');}
+function go(t){TAB=t;render();window.scrollTo(0,0);try{history.replaceState(null,'','?p='+t);}catch(e){}}
 function setYear(y){YEAR=y;try{localStorage.setItem('gx_year',y);}catch(e){}render();}
-function render(){var m=document.getElementById('main');if(!D){m.innerHTML='<div class="load">読み込み中…</div>';return;}
+function render(){nav();var m=document.getElementById('main');if(!D){m.innerHTML='<div class="load">読み込み中…</div>';return;}
   m.innerHTML=({schedule:vSchedule,news:vNews,team:vTeam,players:vPlayers,stats:vStats}[TAB]||vSchedule)();}
 
 function years(){
