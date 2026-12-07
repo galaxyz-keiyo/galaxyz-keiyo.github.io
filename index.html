@@ -115,10 +115,10 @@ function agg(){
   var P={},order=[];
   (D.batting||[]).filter(inYear).forEach(function(r){
     var n=String(r['名前']||'').trim();if(!n)return;
-    if(!P[n]){P[n]={名前:n,出場:0,集計行:false,打数:0,安打:0,二塁打:0,三塁打:0,本塁打:0,打点:0,得点:0,四球:0,死球:0,犠打:0,盗塁:0,三振:0,アウト:0,被安打:0,失点:0,自責点:0,奪三振:0,与四球:0,登板:0};order.push(n);}
+    if(!P[n]){P[n]={名前:n,出場:0,集計行:false,打数:0,安打:0,二塁打:0,三塁打:0,本塁打:0,打点:0,得点:0,四球:0,死球:0,犠打:0,盗塁:0,三振:0,アウト:0,被安打:0,失点:0,自責点:0,奪三振:0,与四球:0,与死球:0,被本塁打:0,登板:0};order.push(n);}
     var p=P[n];
     if(isDate(r['日付']))p.出場++;else p.集計行=true;
-    ['打数','安打','二塁打','三塁打','本塁打','打点','得点','四球','死球','犠打','盗塁','三振','被安打','失点','自責点','奪三振','与四球'].forEach(function(k){p[k]+=num(r[k]);});
+    ['打数','安打','二塁打','三塁打','本塁打','打点','得点','四球','死球','犠打','盗塁','三振','被安打','失点','自責点','奪三振','与四球','与死球','被本塁打'].forEach(function(k){p[k]+=num(r[k]);});
     var o=outs(r['投球回']);p.アウト+=o;if(o>0&&isDate(r['日付']))p.登板++;
   });
   return order.map(function(n){var p=P[n];
@@ -335,8 +335,9 @@ function vStats(){
     +ps.map(function(p){return '<option value="'+esc(p.名前)+'"'+(p.名前===ST.sel?' selected':'')+'>'+esc(noName(p.名前))+'</option>';}).join('')+'</select></label>';
   h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
     +card('打数',d0(me.打数))+card('安打',d0(me.安打))+card('打率',cell(me,'打率'))+card('出塁率',cell(me,'出塁率'))
-    +card('打点',d0(me.打点))+card('盗塁',d0(me.盗塁))+card('本塁打',d0(me.本塁打))+card('四球',d0(me.四球))+'</div>';
-  if(me.アウト)h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+card('投球回',ip(me.アウト))+card('防御率',cell(me,'防御率'))+card('奪三振',d0(me.奪三振))+card('自責点',d0(me.自責点))+'</div>';
+    +card('打点',d0(me.打点))+card('盗塁',d0(me.盗塁))+card('本塁打',d0(me.本塁打))+card('四球',d0(me.四球));
+  var pc=me.アウト>0;
+  h+=card('防御率',cell(me,'防御率'))+card('失点',pc?d0(me.失点):'–')+card('奪三振',pc?d0(me.奪三振):'–')+card('与四死球',pc?d0(me.与四球+me.与死球):'–')+'</div>';
   // 打撃
   var c='110px repeat(10,minmax(40px,1fr))';
   var q=ps.filter(function(p){return p.打席>=req&&req>0;}).sort(cmp(ST.bk,ST.bd));
