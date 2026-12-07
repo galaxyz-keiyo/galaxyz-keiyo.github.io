@@ -66,7 +66,7 @@ var INNINGS=7; // 防御率は7イニング換算
 var QS=new URLSearchParams(location.search);var TAB=QS.get('p')||(function(){var st=QS.get('liff.state');if(st){var m=st.match(/p=(\w+)/);if(m)return m[1];}return '';})()||'schedule';
 if(TAB==='roster')TAB='players';
 var TABS=[['schedule','予定'],['news','お知らせ'],['team','チーム'],['stats','個人'],['players','選手']];
-var ME={name:null,token:null,inLine:false,ready:false},DRAFT={},D=null,YEAR='',ST={sel:'',bk:'打率',bd:-1,pk:'防御率',pd:1};
+var ME={name:null,token:null,inLine:false,ready:false},DRAFT={},D=null,YEAR='',ST={sel:'',bk:'打率',bd:-1,pk:'防御率',pd:1,gk:'',gd:1};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function num(s){var n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?0:n;}
 function fmt3(v){return v>=1?v.toFixed(3):v.toFixed(3).slice(1);}
@@ -75,15 +75,16 @@ function wd(s){var m=String(s).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);if(!m)retu
 function grid(c){return 'style="grid-template-columns:'+c+'"';}
 function d0(v){return v?v:'–';}
 function isDate(s){return /\d{4}\/\d{1,2}\/\d{1,2}/.test(String(s));}
-function yr(r){var y=String(r['年度']||'').trim();if(y)return y;
-  var m=String(r['予定ID']||'').match(/^(R\d+)/);if(m)return m[1];
-  var d=String(r['日付']||'').match(/(\d{4})\/\d{1,2}\/\d{1,2}/);return d?'R'+(+d[1]-2018):'';}
-function rn(y){return num(String(y).replace(/^R/,''));}
+// 年は西暦（日付があれば日付の年。なければ年度列：R8→2026、2026→2026）
+function toY(v){v=String(v||'').trim();var m=v.match(/^R(\d+)/);if(m)return String(2018+(+m[1]));m=v.match(/^(\d{4})/);return m?m[1]:'';}
+function yr(r){var d=String(r['日付']||'').match(/(\d{4})\/\d{1,2}\/\d{1,2}/);if(d)return d[1];
+  return toY(r['年度'])||toY(r['予定ID']);}
+function rn(y){return num(toY(y));}
 // 名簿：入団年度〜退団年度の間なら在籍
 function enrolled(x){var a=String(x['入団年度']||'').trim(),b=String(x['退団年度']||'').trim(),y=rn(YEAR);
   if(a&&rn(a)>y)return false;if(b&&rn(b)<y)return false;return true;}
 function inYear(r){return yr(r)===YEAR;}
-function yearName(y){var m=String(y).match(/^R(\d+)$/);return m?'令和'+m[1]+'年度':y;}
+function yearName(y){return y?y+'年':'';}
 // 投球回 3.1=3回1/3, 3.2=3回2/3 → アウト数
 function outs(s){var t=String(s).trim();if(!t)return 0;var p=t.split('.');return (parseInt(p[0],10)||0)*3+(parseInt(p[1]||'0',10)||0);}
 function ip(o){return Math.floor(o/3)+(o%3?'.'+(o%3):'');}
@@ -101,7 +102,7 @@ function render(){nav();var m=document.getElementById('main');if(!D){m.innerHTML
 function years(){
   var s={};
   [D.games,D.batting,D.umps,D.schedule,D.news].forEach(function(a){(a||[]).forEach(function(r){if(yr(r))s[yr(r)]=1;});});
-  return Object.keys(s).sort(function(a,b){return num(b.slice(1))-num(a.slice(1));});
+  return Object.keys(s).sort(function(a,b){return num(b)-num(a);});
 }
 function games(){return (D.games||[]).filter(function(r){return inYear(r)&&(r['得点']!==''||r['失点']!=='');});}
 
@@ -132,7 +133,7 @@ function members(){return (D.roster||[]).filter(function(x){return x['名前']&&
 function ansOf(id){var o={};(D.answers||[]).forEach(function(a){if(a['予定ID']===id)o[a['名前']]=a;});return o;}
 function stClass(v){return !v?'none':v==='出場'?'ok':v==='出場（仮）'?'tent':'off';}
 function upcoming(){var today=new Date();today.setHours(0,0,0,0);
-  return (D.schedule||[]).filter(function(r){if(yr(r)&&yr(r)!==YEAR)return false;
+  return (D.schedule||[]).filter(function(r){
     var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return !m||new Date(+m[1],m[2]-1,+m[3])>=today;})
     .sort(function(a,b){return String(a['日付']).localeCompare(String(b['日付']));});}
 function title(r){return md(r['日付'])+wd(r['日付'])+(r['相手']&&r['相手']!=='-'?' '+(/^(リーグ戦|練習試合)$/.test(r['種類'])?'vs ':'')+esc(r['相手']):' '+esc(r['種類']||''));}
@@ -156,7 +157,7 @@ function vSchedule(){
   }else if(ME.ready){
     h+='<div class="box empty">出欠の回答は、LINEのメニューから開いたときにできます</div>';
   }
-  h+='<h2>これからの予定｜'+yearName(YEAR)+'</h2>';
+  h+='<h2>これからの予定</h2>';
   if(!ev.length)h+='<div class="box empty">登録された予定はありません</div>';
   ev.forEach(function(r){h+=evCard(r);});
   return h+'<div class="note">「出場（仮）」「未定」は締切までに出場か欠席に直してください。締切は各予定の日の21:00。答え直したときは最新の回答だけを数えます。</div>';
@@ -231,18 +232,48 @@ function vNews(){
   return h+'</div>';
 }
 
+// 試合ごとの成績（個人成績を日付で合算）
+function gameRows(){
+  var B={};(D.batting||[]).filter(inYear).forEach(function(r){if(!isDate(r['日付']))return;var k=r['日付'];B[k]=B[k]||[];B[k].push(r);});
+  return games().map(function(r,i){var x=num(r['得点']),y=num(r['失点']);
+    var res=r['勝敗']||(x>y?'勝':x<y?'負':'分');
+    var o={i:i,日付:r['日付'],相手:r['相手'],回戦:String(r['備考']||'').split('（')[0],勝敗:res,得点:x,失点:y,打席:null,打数:null,安打:null,打率:null,本塁打:null,盗塁:null,防御率:null,被安打:null,被本塁打:null,奪三振:null,与四死球:null};
+    var L=B[r['日付']];
+    if(L){var t={打数:0,安打:0,四球:0,死球:0,犠打:0,本塁打:0,盗塁:0,自責点:0,被安打:0,被本塁打:0,奪三振:0,与四球:0,与死球:0},ou=0;
+      L.forEach(function(b){Object.keys(t).forEach(function(k){t[k]+=num(b[k]);});ou+=outs(b['投球回']);});
+      o.打席=t.打数+t.四球+t.死球+t.犠打;o.打数=t.打数;o.安打=t.安打;o.打率=t.打数?t.安打/t.打数:null;o.本塁打=t.本塁打;o.盗塁=t.盗塁;
+      if(ou){o.防御率=t.自責点*INNINGS*3/ou;o.被安打=t.被安打;o.被本塁打=t.被本塁打;o.奪三振=t.奪三振;o.与四死球=t.与四球+t.与死球;}}
+    return o;});
+}
+var GCOLS=[['日付','月日'],['相手','対戦相手'],['回戦','回戦'],['勝敗','勝敗'],['得点','スコア'],['打席','打席'],['打数','打数'],['安打','安打'],['打率','打率'],['本塁打','本塁打'],['盗塁','盗塁'],['防御率','防御率'],['被安打','被安打'],['被本塁打','被本塁打'],['奪三振','奪三振'],['与四死球','与四死球']];
+function sortG(k){if(ST.gk===k)ST.gd=-ST.gd;else{ST.gk=k;ST.gd=(k==='防御率'||k==='日付'||k==='相手'||k==='回戦'?1:-1);}render();}
+function gcmp(k,dir){return function(x,y){var a=x[k],b=y[k];
+  if(k==='日付'||k==='相手'||k==='回戦'||k==='勝敗'){a=String(a||'');b=String(b||'');if(k==='日付'&&!a&&!b)return dir*(x.i-y.i);return dir*a.localeCompare(b,'ja')||(x.i-y.i);}
+  if(k==='得点'){a=x.得点-x.失点;b=y.得点-y.失点;}
+  if(a==null&&b==null)return x.i-y.i;if(a==null)return 1;if(b==null)return -1;return dir*(a-b)||(x.i-y.i);};}
+function gcell(o,k){var v=o[k];
+  if(k==='日付')return v?md(v):'–';
+  if(k==='相手'||k==='回戦')return esc(v||'–');
+  if(k==='勝敗')return '<span class="'+(v==='勝'?'win':'g')+'">'+esc(v)+'</span>';
+  if(k==='得点')return '<b>'+o.得点+'-'+o.失点+'</b>';
+  if(v==null)return '–';
+  if(k==='打率')return fmt3(v);if(k==='防御率')return v.toFixed(2);
+  return String(v);}
+
 function vTeam(){
-  var g=games(),w=0,l=0,d=0,f=0,a=0;
-  g.forEach(function(r){var x=num(r['得点']),y=num(r['失点']);f+=x;a+=y;if(x>y)w++;else if(x<y)l++;else d++;});
-  var ab=0,hit=0;agg().forEach(function(p){ab+=p.打数;hit+=p.安打;});
-  var cards=[['勝敗',w+'勝'+l+'敗'+(d?d+'分':'')],['試合数',g.length],['チーム打率',ab?fmt3(hit/ab):'–'],['得点',f],['失点',a],['勝率',(w+l)?fmt3(w/(w+l)):'–']];
-  var h='<h2>チーム成績｜'+yearName(YEAR)+'</h2><div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+cards.map(function(c){return '<div class="card"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('')+'</div>';
-  var c='minmax(0,1fr) 56px 36px 50px';
-  h+='<h3>試合結果</h3><div class="box"><div class="row hd" '+grid(c)+'><span>相手</span><span>回戦</span><span>勝敗</span><span class="r">スコア</span></div>';
-  if(!g.length)h+='<div class="empty">試合結果はまだありません</div>';
-  g.forEach(function(r){var x=num(r['得点']),y=num(r['失点']),res=x>y?'勝':x<y?'負':'分';
-    h+='<div class="row" '+grid(c)+'><span>'+esc(r['相手'])+'</span><span class="g">'+esc(String(r['備考']).split('（')[0])+'</span><span class="'+(res==='勝'?'win':'g')+'">'+res+'</span><span class="r b">'+x+'-'+y+'</span></div>';});
-  return h+'</div>';
+  var g=games(),w=0,l=0,d=0,f=0,a=0,rank='';
+  g.forEach(function(r){var x=num(r['得点']),y=num(r['失点']);f+=x;a+=y;var res=r['勝敗']||(x>y?'勝':x<y?'負':'分');if(res==='勝')w++;else if(res==='負')l++;else d++;if(String(r['順位']||'').trim())rank=String(r['順位']).trim();});
+  var ab=0,hit=0,er=0,ou=0;agg().forEach(function(p){ab+=p.打数;hit+=p.安打;er+=p.自責点;ou+=p.アウト;});
+  var cards=[['順位',rank?esc(rank)+(/位$/.test(rank)?'':'位'):'–'],['試合数',g.length],['勝敗',w+'勝'+l+'敗'+(d?d+'分':'')],['勝率',(w+l)?fmt3(w/(w+l)):'–'],['チーム打率',ab?fmt3(hit/ab):'–'],['総得点',f],['チーム防御率',ou?(er*INNINGS*3/ou).toFixed(2):'–'],['総失点',a]];
+  var h='<h2>チーム成績｜'+yearName(YEAR)+'</h2><div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+cards.map(function(c){return '<div class="card"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('')+'</div>';
+  var G=gameRows();if(ST.gk)G.sort(gcmp(ST.gk,ST.gd));
+  var c='44px 96px 52px 36px 50px repeat(11,minmax(44px,1fr))';
+  h+='<h3>試合結果</h3><div class="box scroll"><div style="min-width:860px"><div class="row hd r" '+grid(c)+'>'+GCOLS.map(function(c,i){return '<span data-k="'+c[0]+'" class="'+(ST.gk===c[0]?'on':'')+'" style="'+(i<3?'text-align:left':'')+'" onclick="sortG(\''+c[0]+'\')">'+c[1]+(ST.gk===c[0]?(ST.gd<0?'▼':'▲'):'')+'</span>';}).join('')+'</div>';
+  if(!G.length)h+='<div class="empty">試合結果はまだありません</div>';
+  G.forEach(function(o){h+='<div class="row r" '+grid(c)+'>'+GCOLS.map(function(col,i){return '<span'+(i<3?' style="text-align:left"':'')+'>'+gcell(o,col[0])+'</span>';}).join('')+'</div>';});
+  h+='</div></div>';
+  var noPer=G.length&&G.every(function(o){return o.打数==null;});
+  return h+'<div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。表は横にスクロールできます。打撃・投手の数字は、同じ日付の個人成績を合計しています'+(noPer?'（この年度は試合ごとの個人成績がないため空欄）':'')+'。防御率は'+INNINGS+'イニング換算。順位は試合結果シートの「順位」列の最新の値。</div>';
 }
 
 function vPlayers(){
