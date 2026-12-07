@@ -90,8 +90,8 @@ function ip(o){return Math.floor(o/3)+(o%3?'.'+(o%3):'');}
 
 // 自分の要対応（未回答・仮）の数
 function todo(){if(!D||!ME.name)return 0;var now=new Date(),n=0;
-  upcoming().forEach(function(r){if(!takesAtt(r)||canceled(r))return;var dl=deadline(r);if(dl&&now>dl)return;
-    var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];if(!v||v==='出席（仮）')n++;});return n;}
+  upcoming().forEach(function(r){if(!takesAtt(r)||canceled(r))return;
+    var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];if(v!=='出場'&&v!=='欠席')n++;});return n;}
 function nav(){var k=todo();document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===TAB?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='schedule'&&k?'<span class="bdg">'+k+'</span>':'')+'</button>';}).join('');}
 function go(t){TAB=t;render();window.scrollTo(0,0);try{history.replaceState(null,'','?p='+t);}catch(e){}}
 function setYear(y){YEAR=y;try{localStorage.setItem('gx_year',y);}catch(e){}render();}
@@ -130,7 +130,7 @@ function takesAtt(r){return !!deadline(r);}
 function canceled(r){return String(r['状態']||'').indexOf('中止')>=0;}
 function members(){return (D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);}).map(function(x){return x['名前'];});}
 function ansOf(id){var o={};(D.answers||[]).forEach(function(a){if(a['予定ID']===id)o[a['名前']]=a;});return o;}
-function stClass(v){return !v?'none':v==='出席'?'ok':v==='出席（仮）'?'tent':'off';}
+function stClass(v){return !v?'none':v==='出場'?'ok':v==='出場（仮）'?'tent':'off';}
 function upcoming(){var today=new Date();today.setHours(0,0,0,0);
   return (D.schedule||[]).filter(function(r){if(yr(r)&&yr(r)!==YEAR)return false;
     var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return !m||new Date(+m[1],m[2]-1,+m[3])>=today;})
@@ -144,8 +144,8 @@ function vSchedule(){
   if(ME.name){
     var due=[],now=new Date();
     att.forEach(function(r){var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];var dl=deadline(r);
-      if((!v||v==='出席（仮）')&&dl&&dl-now<36*3600*1000)due.push(r);});
-    if(due.length)h+='<div class="alert">締切が近い出欠があります：'+due.map(function(r){return md(r['日付']);}).join('・')+'（未回答・仮）</div>';
+      if(v!=='出場'&&v!=='欠席'&&dl&&dl-now<36*3600*1000)due.push(r);});
+    if(due.length)h+='<div class="alert">締切が近い出欠があります：'+due.map(function(r){return md(r['日付']);}).join('・')+'（出場か欠席で回答してください）</div>';
     h+='<div class="me-bar"><div class="t">'+esc(ME.name)+'さんの出欠</div>';
     if(!att.length)h+='<div>出欠を受付中の予定はありません</div>';
     att.forEach(function(r){var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];
@@ -159,7 +159,7 @@ function vSchedule(){
   h+='<h2>これからの予定｜'+yearName(YEAR)+'</h2>';
   if(!ev.length)h+='<div class="box empty">登録された予定はありません</div>';
   ev.forEach(function(r){h+=evCard(r);});
-  return h+'<div class="note">「出席（仮）」は締切までに出席か欠席に直してください。締切は各予定の日の21:00。答え直したときは最新の回答だけを数えます。</div>';
+  return h+'<div class="note">「出場（仮）」「未定」は締切までに出場か欠席に直してください。締切は各予定の日の21:00。答え直したときは最新の回答だけを数えます。</div>';
 }
 
 function evCard(r){
@@ -172,20 +172,20 @@ function evCard(r){
   if(!takesAtt(r))return h+'</div>';
   var dl=deadline(r),closed=dl&&new Date()>dl;
   h+='<div class="red">出欠の締切 '+md(r['締切'])+wd(r['締切'])+' 21:00'+(closed?'（締切済み）':'')+'</div>';
-  var A=ansOf(id),mem=members(),c={'出席':0,'出席（仮）':0,'欠席':0,'未定':0},none=[],up=0,ub=0;
+  var A=ansOf(id),mem=members(),c={'出場':0,'出場（仮）':0,'欠席':0,'未定':0},none=[],up=0,ub=0;
   mem.forEach(function(n){var a=A[n];if(!a){none.push(n);return;}c[a['回答']]=(c[a['回答']]||0)+1;
-    if(a['回答']==='出席'||a['回答']==='出席（仮）'){if(a['審判']==='主審できる')up++;if(a['審判']==='塁審できる')ub++;}});
-  h+='<div class="cnt"><div><b class="'+(c['出席']<=11?'red':'')+'">'+c['出席']+'</b>出席</div><div><b>'+c['出席（仮）']+'</b>仮</div><div><b>'+c['欠席']+'</b>欠席</div><div><b>'+c['未定']+'</b>未定</div><div><b class="'+(none.length?'red':'')+'">'+none.length+'</b>未回答</div></div>';
-  if(ump)h+='<div class="g" style="font-size:12px">審判できる（出席・仮のうち）：主審'+up+'人／塁審'+ub+'人</div>';
+    if(a['回答']==='出場'||a['回答']==='出場（仮）'){if(a['審判']==='主審できる')up++;if(a['審判']==='塁審できる')ub++;}});
+  h+='<div class="cnt"><div><b class="'+(c['出場']<=11?'red':'')+'">'+c['出場']+'</b>出場</div><div><b>'+c['出場（仮）']+'</b>出場（仮）</div><div><b>'+c['欠席']+'</b>欠席</div><div><b>'+c['未定']+'</b>未定</div><div><b class="'+(none.length?'red':'')+'">'+none.length+'</b>未回答</div></div>';
+  if(ump)h+='<div class="g" style="font-size:12px">審判できる（出場・出場（仮）のうち）：主審'+up+'人／塁審'+ub+'人</div>';
   if(none.length)h+='<details><summary>未回答の人（'+none.length+'人）</summary><div class="who">'+none.map(esc).join('、')+'</div></details>';
-  var tent=mem.filter(function(n){return A[n]&&A[n]['回答']==='出席（仮）';});
-  if(tent.length)h+='<details><summary>出席（仮）の人（'+tent.length+'人）</summary><div class="who">'+tent.map(esc).join('、')+'</div></details>';
+  var tent=mem.filter(function(n){return A[n]&&A[n]['回答']==='出場（仮）';});
+  if(tent.length)h+='<details><summary>出場（仮）の人（'+tent.length+'人）</summary><div class="who">'+tent.map(esc).join('、')+'</div></details>';
   // 自分の回答
   if(ME.name){
     var mine=A[ME.name],d=DRAFT[id]||{status:mine?mine['回答']:'',ump:mine?mine['審判']:'',memo:mine?mine['ひとこと']:''};DRAFT[id]=d;
     h+='<div style="border-top:1px solid #F1F3F4;padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:8px">'
       +'<div style="display:flex;justify-content:space-between;align-items:center"><b>あなたの回答</b><span class="st '+stClass(mine&&mine['回答'])+'">'+(mine?mine['回答']:'未回答')+'</span></div>'
-      +'<div class="opts">'+['出席','出席（仮）','欠席','未定'].map(function(v){return '<button class="opt'+(d.status===v?' on':'')+'" onclick="setD(\''+id+'\',\'status\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
+      +'<div class="opts">'+['出場','出場（仮）','欠席','未定'].map(function(v){return '<button class="opt'+(d.status===v?' on':'')+'" onclick="setD(\''+id+'\',\'status\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
     if(ump)h+='<div style="font-size:12px;color:#5F6368">審判を担当できますか</div><div class="opts">'+['主審できる','塁審できる','できない'].map(function(v){return '<button class="opt'+(d.ump===v?' on':'')+'" onclick="setD(\''+id+'\',\'ump\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
     h+='<input class="memo" placeholder="ひとこと（例：30分ほど遅れます）" value="'+esc(d.memo||'')+'" oninput="DRAFT[\''+id+'\'].memo=this.value">'
       +'<button class="send" '+(d.status?'':'disabled')+' onclick="sendAns(\''+id+'\',this)">'+(mine?'回答を変更する':'回答する')+'</button></div>';
