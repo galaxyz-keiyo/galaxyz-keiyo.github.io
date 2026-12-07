@@ -9,9 +9,11 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F1F3F4;color:#202124;font-family:'Hiragino Sans','Noto Sans JP',sans-serif;-webkit-text-size-adjust:100%}
-header{height:52px;background:#fff;border-bottom:1px solid #DADCE0;display:flex;align-items:center;gap:10px;padding:0 12px}
-.logo{width:30px;height:30px;border-radius:15px;background:#1A1A1A;color:#F97709;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
-.ttl{font-size:15px;font-weight:700}.upd{margin-left:auto;font-size:11px;color:#5F6368}
+header{height:52px;background:#fff;border-bottom:1px solid #DADCE0;display:flex;align-items:center;gap:8px;padding:0 12px}
+.logo{width:30px;height:30px;border-radius:15px;background:#1A1A1A;color:#F97709;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+.ttl{font-size:15px;font-weight:700}
+#year{height:30px;border:1px solid #F97709;border-radius:15px;background:#FFF1E5;color:#1A1A1A;font-weight:700;font-size:13px;padding:0 8px;font-family:inherit;flex:0 0 auto}
+.upd{margin-left:auto;font-size:10px;color:#5F6368;text-align:right}
 nav{position:sticky;top:0;z-index:5;background:#1A1A1A;display:flex;overflow-x:auto}
 nav button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:13px;padding:12px 6px;white-space:nowrap;cursor:pointer}
 nav button.on{background:#F97709;color:#1A1A1A;font-weight:700}
@@ -29,137 +31,221 @@ h2{font-size:16px;margin:0}h3{font-size:14px;margin:6px 0 0}
 .ev{background:#fff;border:1px solid #DADCE0;border-left:4px solid #F97709;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}
 .ev .d{font-size:15px;font-weight:700}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#1A1A1A;color:#fff;margin-right:6px}
 .tag.o{background:#F97709;color:#1A1A1A}
-select{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;background:#fff;font-size:14px;padding:0 8px;font-family:inherit}
-.sorts button{height:30px;padding:0 10px;border-radius:6px;font-size:12px;border:1px solid #DADCE0;background:#fff;font-family:inherit;margin-left:4px}
-.sorts button.on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+select.pick{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;background:#fff;font-size:14px;padding:0 8px;font-family:inherit}
 .scroll{overflow-x:auto}.me{background:#FFF1E5;font-weight:700}
+.sub{color:#9AA0A6}.sub.me{background:#FFF8F2}
+.sec{font-size:11px;color:#9AA0A6;background:#FAFAFA;padding:6px 10px;border-bottom:1px solid #F1F3F4}
+.hd span[data-k]{cursor:pointer;user-select:none}
+.hd span.on{color:#A33A00;font-weight:700}
 .empty{padding:16px;text-align:center;font-size:13px;color:#5F6368}
 .load{padding:40px;text-align:center;color:#5F6368;font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="logo">G</div><div class="ttl">GALAXYZ</div><div class="upd" id="upd"></div></header>
+<header><div class="logo">G</div><div class="ttl">GALAXYZ</div><select id="year" onchange="setYear(this.value)" aria-label="年度"></select><div class="upd" id="upd"></div></header>
 <nav id="nav"></nav>
 <main id="main"><div class="load">読み込み中…</div></main>
 <script>
 var API='https://script.google.com/macros/s/AKfycbyHAWH37vaHYUfeD7LZs4eQDQZc-bME0nVSj_KOFP2GPQYqY2XMgH51DiOb3WKt-SYZZQ/exec?format=json';
+var INNINGS=7; // 防御率は7イニング換算
 var TAB=(new URLSearchParams(location.search).get('p'))||'schedule';
-var TABS = [['schedule','予定'],['news','お知らせ'],['team','チーム'],['roster','選手'],['stats','個人']];
-var D = null, ST = { sel: '', sort: '打率' };
+if(TAB==='roster')TAB='players';
+var TABS=[['schedule','予定'],['news','お知らせ'],['team','チーム'],['players','選手'],['stats','個人']];
+var D=null,YEAR='',ST={sel:'',bk:'打率',bd:-1,pk:'防御率',pd:1};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function num(s){var n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?0:n;}
 function fmt3(v){return v>=1?v.toFixed(3):v.toFixed(3).slice(1);}
-function rate(s){return String(s)===''?'–':fmt3(num(s));}
-function dash(s){return (s===''||s==='0'||s==null)?'–':esc(s);}
 function md(s){var m=String(s).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return m?(+m[2])+'/'+(+m[3]):esc(s);}
 function wd(s){var m=String(s).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);if(!m)return '';return '（'+'日月火水木金土'[new Date(+m[1],m[2]-1,+m[3]).getDay()]+'）';}
-function grid(cols){return 'style="grid-template-columns:'+cols+'"';}
+function grid(c){return 'style="grid-template-columns:'+c+'"';}
+function d0(v){return v?v:'–';}
+function isDate(s){return /\d{4}\/\d{1,2}\/\d{1,2}/.test(String(s));}
+function yr(r){var y=String(r['年度']||'').trim();if(y)return y;
+  var m=String(r['予定ID']||'').match(/^(R\d+)/);if(m)return m[1];
+  var d=String(r['日付']||'').match(/(\d{4})\/\d{1,2}\/\d{1,2}/);return d?'R'+(+d[1]-2018):'';}
+function rn(y){return num(String(y).replace(/^R/,''));}
+// 名簿：入団年度〜退団年度の間なら在籍
+function enrolled(x){var a=String(x['入団年度']||'').trim(),b=String(x['退団年度']||'').trim(),y=rn(YEAR);
+  if(a&&rn(a)>y)return false;if(b&&rn(b)<y)return false;return true;}
+function inYear(r){return yr(r)===YEAR;}
+function yearName(y){var m=String(y).match(/^R(\d+)$/);return m?'令和'+m[1]+'年度':y;}
+// 投球回 3.1=3回1/3, 3.2=3回2/3 → アウト数
+function outs(s){var t=String(s).trim();if(!t)return 0;var p=t.split('.');return (parseInt(p[0],10)||0)*3+(parseInt(p[1]||'0',10)||0);}
+function ip(o){return Math.floor(o/3)+(o%3?'.'+(o%3):'');}
 
-function nav(){
-  document.getElementById('nav').innerHTML = TABS.map(function(t){
-    return '<button class="'+(t[0]===TAB?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
-}
+function nav(){document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===TAB?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');}
 function go(t){TAB=t;nav();render();window.scrollTo(0,0);try{history.replaceState(null,'','?p='+t);}catch(e){}}
+function setYear(y){YEAR=y;try{localStorage.setItem('gx_year',y);}catch(e){}render();}
+function render(){var m=document.getElementById('main');if(!D){m.innerHTML='<div class="load">読み込み中…</div>';return;}
+  m.innerHTML=({schedule:vSchedule,news:vNews,team:vTeam,players:vPlayers,stats:vStats}[TAB]||vSchedule)();}
 
-function render(){
-  var m=document.getElementById('main');
-  if(!D){m.innerHTML='<div class="load">読み込み中…</div>';return;}
-  m.innerHTML = ({schedule:vSchedule,news:vNews,team:vTeam,roster:vRoster,stats:vStats}[TAB]||vSchedule)();
+function years(){
+  var s={};
+  [D.games,D.batting,D.umps,D.schedule,D.news].forEach(function(a){(a||[]).forEach(function(r){if(yr(r))s[yr(r)]=1;});});
+  return Object.keys(s).sort(function(a,b){return num(b.slice(1))-num(a.slice(1));});
+}
+function games(){return (D.games||[]).filter(function(r){return inYear(r)&&(r['得点']!==''||r['失点']!=='');});}
+
+// 個人成績を年度で集計
+function agg(){
+  var P={},order=[];
+  (D.batting||[]).filter(inYear).forEach(function(r){
+    var n=String(r['名前']||'').trim();if(!n)return;
+    if(!P[n]){P[n]={名前:n,出場:0,集計行:false,打数:0,安打:0,二塁打:0,三塁打:0,本塁打:0,打点:0,得点:0,四球:0,死球:0,犠打:0,盗塁:0,三振:0,アウト:0,被安打:0,失点:0,自責点:0,奪三振:0,与四球:0,登板:0};order.push(n);}
+    var p=P[n];
+    if(isDate(r['日付']))p.出場++;else p.集計行=true;
+    ['打数','安打','二塁打','三塁打','本塁打','打点','得点','四球','死球','犠打','盗塁','三振','被安打','失点','自責点','奪三振','与四球'].forEach(function(k){p[k]+=num(r[k]);});
+    var o=outs(r['投球回']);p.アウト+=o;if(o>0&&isDate(r['日付']))p.登板++;
+  });
+  return order.map(function(n){var p=P[n];
+    p.打席=p.打数+p.四球+p.死球+p.犠打;
+    p.打率=p.打数?p.安打/p.打数:null;
+    p.出塁率=(p.打数+p.四球+p.死球)?(p.安打+p.四球+p.死球)/(p.打数+p.四球+p.死球):null;
+    p.防御率=p.アウト?p.自責点*INNINGS*3/p.アウト:null;
+    return p;});
 }
 
 function vSchedule(){
   var today=new Date();today.setHours(0,0,0,0);
-  var ev=D.schedule.filter(function(r){var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return !m||new Date(+m[1],m[2]-1,+m[3])>=today;})
+  var ev=(D.schedule||[]).filter(function(r){
+    if(yr(r)&&yr(r)!==YEAR)return false;
+    var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return !m||new Date(+m[1],m[2]-1,+m[3])>=today;})
     .sort(function(a,b){return String(a['日付']).localeCompare(String(b['日付']));});
-  var h='<h2>これからの予定</h2>';
-  if(!ev.length) h+='<div class="box empty">登録された予定はありません</div>';
+  var h='<h2>これからの予定｜'+yearName(YEAR)+'</h2>';
+  if(!ev.length)h+='<div class="box empty">登録された予定はありません</div>';
   ev.forEach(function(r){
     var ump=r['審判当番']&&r['審判当番']!=='なし'&&r['審判当番']!=='-';
     h+='<div class="ev"><div><span class="tag">'+esc(r['種類']||'予定')+'</span>'+(ump?'<span class="tag o">審判当番</span>':'')+'</div>'
      +'<div class="d">'+md(r['日付'])+wd(r['日付'])+(r['開始']&&r['開始']!=='-'?'　'+esc(r['開始']):'')+'</div>'
      +(r['相手']&&r['相手']!=='-'?'<div>'+esc(r['相手'])+'</div>':'')
      +(r['球場']&&r['球場']!=='-'?'<div class="g">'+esc(r['球場'])+'</div>':'')
-     +(r['締切']&&r['締切']!=='-'?'<div class="red">出欠の締切 '+md(r['締切'])+wd(r['締切'])+'</div>':'')
-     +'</div>';
+     +(r['締切']&&r['締切']!=='-'?'<div class="red">出欠の締切 '+md(r['締切'])+wd(r['締切'])+'</div>':'')+'</div>';
   });
-  var c='56px minmax(0,1fr) repeat(5,34px)';
-  h+='<h3>出欠の人数</h3><div class="box"><div class="row hd" '+grid('minmax(0,1fr) repeat(5,38px)')+'><span>予定</span><span class="r">出席</span><span class="r">仮</span><span class="r">欠席</span><span class="r">未定</span><span class="r">審判</span></div>';
-  if(!D.attendance.length) h+='<div class="empty">まだ回答はありません</div>';
-  D.attendance.forEach(function(r){
-    var att=num(r['出席']);
-    h+='<div class="row" '+grid('minmax(0,1fr) repeat(5,38px)')+'><span>'+esc(r['予定'])+'</span><span class="r '+(att<=11?'red':'b')+'">'+att+'</span><span class="r">'+esc(r['出席（仮）'])+'</span><span class="r">'+esc(r['欠席'])+'</span><span class="r">'+esc(r['未定'])+'</span><span class="r">'+esc(r['審判できる（出席＋仮）'])+'</span></div>';
-  });
-  h+='</div><div class="note">出席が11人以下は赤字。「仮」は締切までに出席か欠席に直してください。答え直したときは最新の回答だけを数えます。</div>';
-  return h;
+  var c='minmax(0,1fr) repeat(5,38px)';
+  var at=(D.attendance||[]).filter(function(r){return r['予定']&&String(r['予定']).charAt(0)!=='#';});
+  h+='<h3>出欠の人数</h3><div class="box"><div class="row hd" '+grid(c)+'><span>予定</span><span class="r">出席</span><span class="r">仮</span><span class="r">欠席</span><span class="r">未定</span><span class="r">審判</span></div>';
+  if(!at.length)h+='<div class="empty">まだ回答はありません</div>';
+  at.forEach(function(r){var a=num(r['出席']);
+    h+='<div class="row" '+grid(c)+'><span>'+esc(r['予定'])+'</span><span class="r '+(a<=11?'red':'b')+'">'+a+'</span><span class="r">'+esc(r['出席（仮）'])+'</span><span class="r">'+esc(r['欠席'])+'</span><span class="r">'+esc(r['未定'])+'</span><span class="r">'+esc(r['審判できる（出席＋仮）'])+'</span></div>';});
+  return h+'</div><div class="note">出席が11人以下は赤字。「仮」は締切までに出席か欠席に直してください。答え直したときは最新の回答だけを数えます。</div>';
 }
 
 function vNews(){
-  var n=D.news.slice().sort(function(a,b){return String(b['日付']).localeCompare(String(a['日付']));});
-  var h='<h2>お知らせ</h2><div class="box">';
-  if(!n.length) h+='<div class="empty">お知らせはありません</div>';
-  n.forEach(function(r){
-    var imp=r['種類']==='大事';
-    h+='<div class="row" '+grid('48px 56px minmax(0,1fr)')+' style="line-height:1.5"><span>'+md(r['日付'])+'</span><span class="'+(imp?'red':'g')+'">'+esc(r['種類'])+'</span><span>'+esc(r['内容'])+'</span></div>';
-  });
+  var n=(D.news||[]).filter(function(r){return !yr(r)||yr(r)===YEAR;}).sort(function(a,b){return String(b['日付']).localeCompare(String(a['日付']));});
+  var h='<h2>お知らせ｜'+yearName(YEAR)+'</h2><div class="box">';
+  if(!n.length)h+='<div class="empty">お知らせはありません</div>';
+  n.forEach(function(r){h+='<div class="row" '+grid('48px 56px minmax(0,1fr)')+' style="line-height:1.5"><span>'+md(r['日付'])+'</span><span class="'+(r['種類']==='大事'?'red':'g')+'">'+esc(r['種類'])+'</span><span>'+esc(r['内容'])+'</span></div>';});
   return h+'</div>';
 }
 
 function vTeam(){
-  var g=D.games.filter(function(r){return r['得点']!==''||r['失点']!=='';});
-  var w=0,l=0,d=0,f=0,a=0;
+  var g=games(),w=0,l=0,d=0,f=0,a=0;
   g.forEach(function(r){var x=num(r['得点']),y=num(r['失点']);f+=x;a+=y;if(x>y)w++;else if(x<y)l++;else d++;});
-  var ab=0,hit=0;D.stats.forEach(function(r){ab+=num(r['打数']);hit+=num(r['安打']);});
+  var ab=0,hit=0;agg().forEach(function(p){ab+=p.打数;hit+=p.安打;});
   var cards=[['勝敗',w+'勝'+l+'敗'+(d?d+'分':'')],['試合数',g.length],['チーム打率',ab?fmt3(hit/ab):'–'],['得点',f],['失点',a],['勝率',(w+l)?fmt3(w/(w+l)):'–']];
-  var h='<h2>チーム成績</h2><div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+cards.map(function(c){return '<div class="card"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('')+'</div>';
+  var h='<h2>チーム成績｜'+yearName(YEAR)+'</h2><div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+cards.map(function(c){return '<div class="card"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('')+'</div>';
   var c='minmax(0,1fr) 56px 36px 50px';
   h+='<h3>試合結果</h3><div class="box"><div class="row hd" '+grid(c)+'><span>相手</span><span>回戦</span><span>勝敗</span><span class="r">スコア</span></div>';
-  if(!g.length) h+='<div class="empty">試合結果はまだありません</div>';
-  g.forEach(function(r){
-    var x=num(r['得点']),y=num(r['失点']),res=x>y?'勝':x<y?'負':'分';
-    h+='<div class="row" '+grid(c)+'><span>'+esc(r['相手'])+'</span><span class="g">'+esc(String(r['備考']).split('（')[0])+'</span><span class="'+(res==='勝'?'win':'g')+'">'+res+'</span><span class="r b">'+x+'-'+y+'</span></div>';
-  });
-  h+='</div>';
-  var u=D.stats.map(function(r,i){return {n:r['名前'],at:num(r['出席回数']),p:num(r['主審']),b:num(r['塁審']),i:i};})
-    .filter(function(x){return x.n;}).sort(function(x,y){return (y.p+y.b)-(x.p+x.b)||y.p-x.p||x.i-y.i;});
-  var c2='minmax(0,1fr) repeat(4,44px)';
-  h+='<h3>出席・審判回数</h3><div class="box"><div class="row hd" '+grid(c2)+'><span>選手</span><span class="r">出席</span><span class="r">主審</span><span class="r">塁審</span><span class="r">計</span></div>';
-  u.forEach(function(x){h+='<div class="row" '+grid(c2)+'><span>'+esc(x.n)+'</span><span class="r">'+(x.at||'–')+'</span><span class="r">'+(x.p||'–')+'</span><span class="r">'+(x.b||'–')+'</span><span class="r b">'+((x.p+x.b)||'–')+'</span></div>';});
-  return h+'</div><div class="note">審判回数の多い順。出席はLINEの出欠回答（出席のみ）から数えます。</div>';
-}
-
-function avgOf(name){for(var i=0;i<D.stats.length;i++)if(D.stats[i]['名前']===name){var r=D.stats[i];return num(r['打数'])?rate(r['打率']):'—';}return '—';}
-function vRoster(){
-  var order={'監督':0,'マネージャー':1,'選手':2};
-  var r=D.roster.filter(function(x){return x['名前'];}).sort(function(a,b){return (order[a['区分']]||2)-(order[b['区分']]||2)||(num(a['背番号'])||999)-(num(b['背番号'])||999);});
-  var c='52px minmax(0,1fr) 84px 56px';
-  var h='<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>所属選手</h2><span class="g" style="font-size:12px">'+r.length+'名</span></div><div class="box"><div class="row hd" '+grid(c)+'><span>背番号</span><span>名前</span><span>区分</span><span class="r">打率</span></div>';
-  r.forEach(function(x){h+='<div class="row" '+grid(c)+' style="font-size:13px"><span class="b">'+(x['背番号']?esc(x['背番号']):'–')+'</span><span>'+esc(x['名前'])+'</span><span class="g">'+esc(x['区分'])+'</span><span class="r">'+avgOf(x['名前'])+'</span></div>';});
+  if(!g.length)h+='<div class="empty">試合結果はまだありません</div>';
+  g.forEach(function(r){var x=num(r['得点']),y=num(r['失点']),res=x>y?'勝':x<y?'負':'分';
+    h+='<div class="row" '+grid(c)+'><span>'+esc(r['相手'])+'</span><span class="g">'+esc(String(r['備考']).split('（')[0])+'</span><span class="'+(res==='勝'?'win':'g')+'">'+res+'</span><span class="r b">'+x+'-'+y+'</span></div>';});
   return h+'</div>';
 }
 
+function vPlayers(){
+  var A={};agg().forEach(function(p){A[p.名前]=p;});
+  var U={};(D.umps||[]).filter(inYear).forEach(function(r){var n=String(r['名前']||'').trim();if(!n)return;U[n]=U[n]||{主審:0,塁審:0};if(r['役割']==='主審')U[n].主審++;else if(r['役割']==='塁審')U[n].塁審++;});
+  var ro=(D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);});
+  var known={};(D.roster||[]).forEach(function(x){known[x['名前']]=1;});ro.forEach(function(x){known[x['名前']]=2;});
+  Object.keys(A).concat(Object.keys(U)).forEach(function(n){if(known[n]!==2){known[n]=2;ro.push({'名前':n,'背番号':'','区分':'選手'});}});
+  var staff=ro.filter(function(x){return x['区分']==='監督'||x['区分']==='マネージャー';}).sort(function(a,b){return (a['区分']==='監督'?0:1)-(b['区分']==='監督'?0:1);});
+  var pl=ro.filter(function(x){return staff.indexOf(x)<0;}).sort(function(a,b){return (num(a['背番号'])||999)-(num(b['背番号'])||999);});
+  var anyGames=pl.some(function(x){return A[x['名前']]&&A[x['名前']].出場;});
+  var h='<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>出場・審判｜'+yearName(YEAR)+'</h2><span class="g" style="font-size:12px">選手'+pl.length+'名</span></div>';
+  var c='44px minmax(0,1fr) 56px';
+  h+='<h3>出場</h3><div class="box"><div class="row hd" '+grid(c)+'><span>背番号</span><span>名前</span><span class="r">出場</span></div>';
+  var tg=0;
+  pl.forEach(function(x){var p=A[x['名前']];var n=p?p.出場:0;tg+=n;
+    h+='<div class="row" '+grid(c)+' style="font-size:13px"><span class="b">'+(x['背番号']?esc(x['背番号']):'–')+'</span><span>'+esc(x['名前'])+'</span><span class="r b">'+d0(n)+'</span></div>';});
+  h+='<div class="row" '+grid(c)+' style="font-size:12px;background:#FAFAFA"><span></span><span class="g">合計</span><span class="r b">'+d0(tg)+'</span></div></div>';
+  if(!anyGames)h+='<div class="note">この年度は試合ごとの記録がないため、出場数は出せません（シーズン合計のみ）。</div>';
+  var c2='minmax(0,1fr) repeat(3,48px)';
+  var ul=pl.concat(staff).map(function(x,i){var u=U[x['名前']]||{主審:0,塁審:0};return {n:x['名前'],p:u.主審,b:u.塁審,i:i};})
+    .sort(function(x,y){return (y.p+y.b)-(x.p+x.b)||y.p-x.p||x.i-y.i;});
+  var tp=0,tb=0;
+  h+='<h3>審判</h3><div class="box"><div class="row hd" '+grid(c2)+'><span>名前</span><span class="r">主審</span><span class="r">塁審</span><span class="r">計</span></div>';
+  ul.forEach(function(x){tp+=x.p;tb+=x.b;h+='<div class="row" '+grid(c2)+' style="font-size:13px"><span>'+esc(x.n)+'</span><span class="r">'+d0(x.p)+'</span><span class="r">'+d0(x.b)+'</span><span class="r b">'+d0(x.p+x.b)+'</span></div>';});
+  h+='<div class="row" '+grid(c2)+' style="font-size:12px;background:#FAFAFA"><span class="g">合計</span><span class="r b">'+tp+'</span><span class="r b">'+tb+'</span><span class="r b">'+(tp+tb)+'</span></div></div>';
+  h+='<h3>監督・マネージャー</h3><div class="box">';
+  if(!staff.length)h+='<div class="empty">名簿に登録がありません</div>';
+  staff.forEach(function(x){h+='<div class="row" '+grid('96px minmax(0,1fr)')+' style="font-size:13px"><span class="g">'+esc(x['区分'])+'</span><span>'+esc(x['名前'])+'</span></div>';});
+  return h+'</div><div class="note">審判は回数の多い順。出場は試合ごとの個人成績の行数で数えます。</div>';
+}
+
+// 並べ替え（列見出しをタップ）
+var BCOLS=[['名前','選手'],['打席','打席'],['打数','打数'],['安打','安打'],['打率','打率'],['出塁率','出塁率'],['本塁打','本'],['打点','打点'],['盗塁','盗塁'],['四球','四球'],['三振','三振']];
+var PCOLS=[['名前','投手'],['登板','登板'],['アウト','投球回'],['防御率','防御率'],['奪三振','奪三振'],['被安打','被安打'],['与四球','与四球'],['失点','失点'],['自責点','自責点']];
+function sortB(k){if(ST.bk===k)ST.bd=-ST.bd;else{ST.bk=k;ST.bd=(k==='名前'?1:-1);}render();}
+function sortP(k){if(ST.pk===k)ST.pd=-ST.pd;else{ST.pk=k;ST.pd=(k==='名前'||k==='防御率'?1:-1);}render();}
+function cmp(k,dir){return function(x,y){var a=x[k],b=y[k];
+  if(k==='名前')return dir*String(a).localeCompare(String(b),'ja');
+  if(a==null&&b==null)return 0;if(a==null)return 1;if(b==null)return -1;return dir*(a-b)||(y.打数-x.打数);};}
+function cell(p,k){var v=p[k];
+  if(k==='名前')return esc(v);
+  if(k==='打率'||k==='出塁率')return v==null?'–':fmt3(v);
+  if(k==='防御率')return v==null?'–':v.toFixed(2);
+  if(k==='アウト')return v?ip(v):'–';
+  return d0(v);}
+function head(cols,key,dir,fn){return cols.map(function(c,i){return '<span data-k="'+c[0]+'" class="'+(i?'':'')+(key===c[0]?' on':'')+'" style="'+(i?'':'text-align:left')+'" onclick="'+fn+'(\''+c[0]+'\')">'+c[1]+(key===c[0]?(dir<0?'▼':'▲'):'')+'</span>';}).join('');}
+
 function vStats(){
-  var ps=D.stats.filter(function(r){return r['名前'];});
-  if(!ST.sel&&ps.length){var s='';try{s=localStorage.getItem('gx_me')||'';}catch(e){}ST.sel=ps.some(function(p){return p['名前']===s;})?s:ps[0]['名前'];}
-  var me=ps.filter(function(p){return p['名前']===ST.sel;})[0]||{};
-  var cards=[['打数','打数'],['安打','安打'],['打率','打率'],['出塁率','出塁率'],['二塁打','二塁打'],['三塁打','三塁打'],['本塁打','本塁打'],['四球','四球']];
-  var h='<h2>個人成績</h2><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#5F6368">選手を選ぶ<select onchange="pick(this.value)">'
-    +ps.map(function(p){return '<option'+(p['名前']===ST.sel?' selected':'')+'>'+esc(p['名前'])+'</option>';}).join('')+'</select></label>';
-  h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+cards.map(function(c){return '<div class="card"><div class="l">'+c[0]+'</div><div class="v">'+(me[c[1]]===''||me[c[1]]==null?'–':(/率/.test(c[1])?rate(me[c[1]]):esc(me[c[1]])))+'</div></div>';}).join('')+'</div>';
-  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><h3 style="margin:0">全員の成績</h3><div class="sorts">'
-    +['打率','安打','打数'].map(function(k){return '<button class="'+(ST.sort===k?'on':'')+'" onclick="sortBy(\''+k+'\')">'+k+'</button>';}).join('')+'</div></div>';
-  var rows=ps.slice().sort(function(x,y){return num(y[ST.sort])-num(x[ST.sort])||num(y['打数'])-num(x['打数']);});
-  var c='60px repeat(9,minmax(38px,1fr))';
-  h+='<div class="box scroll"><div style="min-width:500px"><div class="row hd r" '+grid(c)+'><span style="text-align:left">選手</span><span>打数</span><span>安打</span><span>打率</span><span>二</span><span>三</span><span>本</span><span>打点</span><span>盗塁</span><span>四球</span></div>';
-  rows.forEach(function(r){h+='<div class="row r'+(r['名前']===ST.sel?' me':'')+'" '+grid(c)+'><span style="text-align:left">'+esc(r['名前'])+'</span><span>'+dash(r['打数'])+'</span><span>'+dash(r['安打'])+'</span><span class="b">'+(num(r['打数'])?rate(r['打率']):'–')+'</span><span>'+dash(r['二塁打'])+'</span><span>'+dash(r['三塁打'])+'</span><span>'+dash(r['本塁打'])+'</span><span>'+dash(r['打点'])+'</span><span>'+dash(r['盗塁'])+'</span><span>'+dash(r['四球'])+'</span></div>';});
-  return h+'</div></div><div class="note">表は横にスクロールできます。選んだ名前はこのスマホに覚えておきます。</div>';
+  var ps=agg();
+  var gcount=games().length,req=gcount*1;
+  if(!ps.length)return '<h2>個人成績｜'+yearName(YEAR)+'</h2><div class="box empty">この年度の成績はまだありません</div>';
+  if(!ST.sel||!ps.some(function(p){return p.名前===ST.sel;})){var s='';try{s=localStorage.getItem('gx_me')||'';}catch(e){}ST.sel=ps.some(function(p){return p.名前===s;})?s:ps[0].名前;}
+  var me=ps.filter(function(p){return p.名前===ST.sel;})[0];
+  var card=function(l,v){return '<div class="card"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';};
+  var h='<h2>個人成績｜'+yearName(YEAR)+'</h2><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#5F6368">選手を選ぶ<select class="pick" onchange="pick(this.value)">'
+    +ps.map(function(p){return '<option'+(p.名前===ST.sel?' selected':'')+'>'+esc(p.名前)+'</option>';}).join('')+'</select></label>';
+  h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
+    +card('打数',d0(me.打数))+card('安打',d0(me.安打))+card('打率',cell(me,'打率'))+card('出塁率',cell(me,'出塁率'))
+    +card('打点',d0(me.打点))+card('盗塁',d0(me.盗塁))+card('本塁打',d0(me.本塁打))+card('四球',d0(me.四球))+'</div>';
+  if(me.アウト)h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+card('投球回',ip(me.アウト))+card('防御率',cell(me,'防御率'))+card('奪三振',d0(me.奪三振))+card('自責点',d0(me.自責点))+'</div>';
+  // 打撃
+  var c='60px repeat(10,minmax(40px,1fr))';
+  var q=ps.filter(function(p){return p.打席>=req&&req>0;}).sort(cmp(ST.bk,ST.bd));
+  var nq=ps.filter(function(p){return !(p.打席>=req&&req>0);}).sort(cmp(ST.bk,ST.bd));
+  var row=function(p,sub){return '<div class="row r'+(sub?' sub':'')+(p.名前===ST.sel?' me':'')+'" '+grid(c)+'>'+BCOLS.map(function(col,i){return '<span'+(i?'':' style="text-align:left"')+(col[0]==='打率'?' class="b"':'')+'>'+cell(p,col[0])+'</span>';}).join('')+'</div>';};
+  h+='<h3>打撃成績</h3><div class="box scroll"><div style="min-width:560px"><div class="row hd r" '+grid(c)+'>'+head(BCOLS,ST.bk,ST.bd,'sortB')+'</div>';
+  if(q.length)h+='<div class="sec">規定打席到達（'+req+'打席以上）</div>';
+  q.forEach(function(p){h+=row(p,false);});
+  if(nq.length)h+='<div class="sec">規定打席未満</div>';
+  nq.forEach(function(p){h+=row(p,true);});
+  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝チームの消化試合数（'+gcount+'）×1。打席＝打数＋四球＋死球＋犠打。表は横にスクロールできます。</div>';
+  // 投手
+  var pit=ps.filter(function(p){return p.アウト>0;}).sort(cmp(ST.pk,ST.pd));
+  var c2='60px repeat(8,minmax(40px,1fr))';
+  h+='<h3>投手成績</h3><div class="box scroll">';
+  if(!pit.length)h+='<div class="empty">この年度の投手記録はまだありません</div>';
+  else{h+='<div style="min-width:480px"><div class="row hd r" '+grid(c2)+'>'+head(PCOLS,ST.pk,ST.pd,'sortP')+'</div>';
+    pit.forEach(function(p){h+='<div class="row r'+(p.名前===ST.sel?' me':'')+'" '+grid(c2)+'>'+PCOLS.map(function(col,i){return '<span'+(i?'':' style="text-align:left"')+(col[0]==='防御率'?' class="b"':'')+'>'+cell(p,col[0])+'</span>';}).join('')+'</div>';});
+    h+='</div>';}
+  return h+'</div><div class="note">防御率＝自責点×'+INNINGS+'÷投球回（'+INNINGS+'イニング換算）。投球回の「.1」は1/3回、「.2」は2/3回。</div>';
 }
 function pick(v){ST.sel=v;try{localStorage.setItem('gx_me',v);}catch(e){}render();}
-function sortBy(k){ST.sort=k;render();}
 
-function load(s){D=typeof s==='string'?JSON.parse(s):s;document.getElementById('upd').textContent=D.updated?D.updated+' 更新':'';render();}
+function load(s){D=typeof s==='string'?JSON.parse(s):s;
+  var ys=years(),sel=document.getElementById('year');
+  var saved='';try{saved=localStorage.getItem('gx_year')||'';}catch(e){}
+  // 既定は試合か成績がある一番新しい年度
+  var withData=ys.filter(function(y){return (D.games||[]).some(function(r){return yr(r)===y;})||(D.batting||[]).some(function(r){return yr(r)===y;});});
+  if(!YEAR)YEAR=(ys.indexOf(saved)>=0?saved:(withData[0]||ys[0]||''));
+  sel.innerHTML=ys.map(function(y){return '<option value="'+y+'"'+(y===YEAR?' selected':'')+'>'+yearName(y)+'</option>';}).join('');
+  sel.style.display=ys.length?'':'none';
+  document.getElementById('upd').textContent=D.updated?D.updated+' 更新':'';render();}
 nav();
-try{var c=localStorage.getItem('gx_data');if(c)load(c);}catch(e){}
-fetch(API).then(function(r){return r.text();}).then(function(t){load(t);try{localStorage.setItem('gx_data',t);}catch(e){}})
+try{var c=localStorage.getItem('gx_data2');if(c)load(c);}catch(e){}
+fetch(API).then(function(r){return r.text();}).then(function(t){load(t);try{localStorage.setItem('gx_data2',t);}catch(e){}})
  .catch(function(){if(!D)document.getElementById('main').innerHTML='<div class="load">読み込めませんでした。少し待って開き直してください。</div>';});
 </script>
 </body>
