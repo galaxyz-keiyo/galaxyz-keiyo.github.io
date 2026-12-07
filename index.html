@@ -162,24 +162,20 @@ function vPlayers(){
   var pl=ro.filter(function(x){return staff.indexOf(x)<0;}).sort(function(a,b){return (num(a['背番号'])||999)-(num(b['背番号'])||999);});
   var anyGames=pl.some(function(x){return A[x['名前']]&&A[x['名前']].出場;});
   var h='<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>出場・審判｜'+yearName(YEAR)+'</h2><span class="g" style="font-size:12px">選手'+pl.length+'名</span></div>';
-  var c='44px minmax(0,1fr) 56px';
-  h+='<h3>出場</h3><div class="box"><div class="row hd" '+grid(c)+'><span>背番号</span><span>名前</span><span class="r">出場</span></div>';
-  var tg=0;
-  pl.forEach(function(x){var p=A[x['名前']];var n=p?p.出場:0;tg+=n;
-    h+='<div class="row" '+grid(c)+' style="font-size:13px"><span class="b">'+(x['背番号']?esc(x['背番号']):'–')+'</span><span>'+esc(x['名前'])+'</span><span class="r b">'+d0(n)+'</span></div>';});
-  h+='<div class="row" '+grid(c)+' style="font-size:12px;background:#FAFAFA"><span></span><span class="g">合計</span><span class="r b">'+d0(tg)+'</span></div></div>';
+  // 出場と審判を1つの表に（間を空けて別の合計）
+  var c='40px minmax(0,1fr) 44px 18px 40px 40px 40px';
+  var rows=pl.map(function(x,i){var p=A[x['名前']],u=U[x['名前']]||{主審:0,塁審:0};return {no:x['背番号'],n:x['名前'],g:p?p.出場:0,p:u.主審,b:u.塁審,i:i};});
+  var tg=0,tp=0,tb=0;rows.forEach(function(r){tg+=r.g;tp+=r.p;tb+=r.b;});
+  var sep='<span style="border-left:1px solid #DADCE0;height:100%"></span>';
+  h+='<div class="box"><div class="row hd" '+grid(c)+'><span>背番号</span><span>名前</span><span class="r">出場</span>'+sep+'<span class="r">主審</span><span class="r">塁審</span><span class="r">審判計</span></div>';
+  rows.forEach(function(r){h+='<div class="row" '+grid(c)+' style="font-size:13px"><span class="b">'+(r.no?esc(r.no):'–')+'</span><span>'+esc(r.n)+'</span><span class="r b">'+d0(r.g)+'</span>'+sep+'<span class="r">'+d0(r.p)+'</span><span class="r">'+d0(r.b)+'</span><span class="r b">'+d0(r.p+r.b)+'</span></div>';});
+  h+='<div class="row" '+grid(c)+' style="font-size:12px;background:#FAFAFA"><span></span><span class="g">合計</span><span class="r b">'+d0(tg)+'</span>'+sep+'<span class="r b">'+tp+'</span><span class="r b">'+tb+'</span><span class="r b">'+(tp+tb)+'</span></div></div>';
   if(!anyGames)h+='<div class="note">この年度は試合ごとの記録がないため、出場数は出せません（シーズン合計のみ）。</div>';
-  var c2='minmax(0,1fr) repeat(3,48px)';
-  var ul=pl.concat(staff).map(function(x,i){var u=U[x['名前']]||{主審:0,塁審:0};return {n:x['名前'],p:u.主審,b:u.塁審,i:i};})
-    .sort(function(x,y){return (y.p+y.b)-(x.p+x.b)||y.p-x.p||x.i-y.i;});
-  var tp=0,tb=0;
-  h+='<h3>審判</h3><div class="box"><div class="row hd" '+grid(c2)+'><span>名前</span><span class="r">主審</span><span class="r">塁審</span><span class="r">計</span></div>';
-  ul.forEach(function(x){tp+=x.p;tb+=x.b;h+='<div class="row" '+grid(c2)+' style="font-size:13px"><span>'+esc(x.n)+'</span><span class="r">'+d0(x.p)+'</span><span class="r">'+d0(x.b)+'</span><span class="r b">'+d0(x.p+x.b)+'</span></div>';});
-  h+='<div class="row" '+grid(c2)+' style="font-size:12px;background:#FAFAFA"><span class="g">合計</span><span class="r b">'+tp+'</span><span class="r b">'+tb+'</span><span class="r b">'+(tp+tb)+'</span></div></div>';
+  var sU=staff.filter(function(x){var u=U[x['名前']];return u&&(u.主審+u.塁審);});
   h+='<h3>監督・マネージャー</h3><div class="box">';
   if(!staff.length)h+='<div class="empty">名簿に登録がありません</div>';
-  staff.forEach(function(x){h+='<div class="row" '+grid('96px minmax(0,1fr)')+' style="font-size:13px"><span class="g">'+esc(x['区分'])+'</span><span>'+esc(x['名前'])+'</span></div>';});
-  return h+'</div><div class="note">審判は回数の多い順。出場は試合ごとの個人成績の行数で数えます。</div>';
+  staff.forEach(function(x){var u=U[x['名前']]||{主審:0,塁審:0};h+='<div class="row" '+grid('96px minmax(0,1fr) 72px')+' style="font-size:13px"><span class="g">'+esc(x['区分'])+'</span><span>'+esc(x['名前'])+'</span><span class="r g">'+((u.主審+u.塁審)?'審判'+(u.主審+u.塁審):'')+'</span></div>';});
+  return h+'</div><div class="note">出場は試合ごとの個人成績の行数、審判は審判の記録の回数で数えます。</div>';
 }
 
 // 並べ替え（列見出しをタップ）
