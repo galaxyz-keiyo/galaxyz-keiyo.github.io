@@ -173,8 +173,25 @@ function vSchedule(){
   h+='<h2>これからの予定</h2>';
   if(!ev.length)h+='<div class="box empty">登録された予定はありません</div>';
   ev.forEach(function(r){h+=evCard(r);});
+  h+=calBox();
   return h+'<div class="note">「出場（仮）」「未定」は締切までに出場か欠席に直してください。締切は各予定の日の21:00。答え直したときは最新の回答だけを数えます。</div>';
 }
+
+// ---- カレンダー ----
+var ICS=API.replace('format=json','format=ics');
+function openOut(u){try{if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}location.href=u;}
+function calBox(){var w=ICS.replace(/^https:/,'webcal:'),g='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(w);
+  return '<div class="box" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px"><b style="font-size:14px">チームの予定を自分のカレンダーに自動で入れる</b>'
+   +'<div class="note" style="margin:0">最初に1回設定すれば、予定の追加・変更・中止が自動で反映されます（反映には時間差があります。急な中止はLINEで確認してください）。</div>'
+   +'<div class="opts"><button class="opt" onclick="openOut(\''+w+'\')">iPhoneのカレンダー</button><button class="opt" onclick="openOut(\''+g+'\')">Googleカレンダー</button></div></div>';}
+function calLinks(r){var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);if(!m)return '';
+  var t=String(r['開始']||'').match(/(\d{1,2}):(\d{2})/),p2=function(n){return (n<10?'0':'')+n;},dt;
+  if(t){var s=new Date(+m[1],m[2]-1,+m[3],+t[1],+t[2]),e=new Date(s.getTime()+3*3600000),f=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';};dt=f(s)+'/'+f(e);}
+  else{var d1=new Date(+m[1],m[2]-1,+m[3]),d2=new Date(+m[1],m[2]-1,+m[3]+1),g=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());};dt=g(d1)+'/'+g(d2);}
+  var title='GALAXYZ '+(r['種類']||'予定')+(r['相手']&&r['相手']!=='-'?' vs '+r['相手']:'');
+  var gu='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+dt+'&ctz=Asia/Tokyo'+(r['球場']&&r['球場']!=='-'?'&location='+encodeURIComponent(r['球場']):'')+'&details='+encodeURIComponent('出欠の回答：https://liff.line.me/'+LIFF_ID+'?p=schedule');
+  var iu=ICS+'&id='+encodeURIComponent(r['予定ID']);
+  return '<div style="font-size:12px;color:#5F6368">この予定だけカレンダーに追加：<a href="#" onclick="openOut(\''+iu+'\');return false">iPhone</a>／<a href="#" onclick="openOut(\''+gu.replace(/'/g,'%27')+'\');return false">Google</a></div>';}
 
 function evCard(r){
   var id=r['予定ID'],ump=r['審判当番']&&r['審判当番']!=='なし'&&r['審判当番']!=='-';
@@ -183,6 +200,7 @@ function evCard(r){
    +(r['相手']&&r['相手']!=='-'?'<div>'+esc(r['相手'])+'</div>':'')
    +(r['球場']&&r['球場']!=='-'?'<div class="g">'+esc(r['球場'])+'</div>':'');
   if(canceled(r))return h+'<div class="red">この予定は中止です'+(r['状態']!=='中止'?'（'+esc(r['状態'])+'）':'')+'</div></div>';
+  h+=calLinks(r);
   if(!takesAtt(r))return h+'</div>';
   var dl=deadline(r),closed=dl&&new Date()>dl;
   h+='<div class="red">出欠の締切 '+md(r['締切'])+wd(r['締切'])+' 21:00'+(closed?'（締切済み）':'')+'</div>';
