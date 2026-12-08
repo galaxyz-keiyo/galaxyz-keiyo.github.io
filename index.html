@@ -113,14 +113,11 @@ function games(){return (D.games||[]).filter(function(r){return inYear(r)&&(r['�
 // 個人成績を年度で集計
 function agg(){
   var P={},order=[];
-  // その年にシーズン合計の行（日付なし）があれば、試合ごとの行は出場・登板の数だけに使う（二重計上を防ぐ）
-  var hasTotal=(D.batting||[]).some(function(r){return inYear(r)&&!isDate(r['日付'])&&String(r['名前']||'').trim();});
   (D.batting||[]).filter(inYear).forEach(function(r){
     var n=String(r['名前']||'').trim();if(!n)return;
     if(!P[n]){P[n]={名前:n,出場:0,集計行:false,打数:0,安打:0,二塁打:0,三塁打:0,本塁打:0,打点:0,得点:0,四球:0,死球:0,犠打:0,盗塁:0,三振:0,アウト:0,被安打:0,失点:0,自責点:0,奪三振:0,与四球:0,与死球:0,被本塁打:0,内野安打:0,犠飛:0,進塁打:0,野選:0,敵失:0,打撃妨害:0,振り逃げ:0,併殺打:0,盗塁死:0,失策:0,登板:0};order.push(n);}
     var p=P[n];
     if(isDate(r['日付']))p.出場++;else p.集計行=true;
-    var o0=outs(r['投球回']);if(hasTotal&&isDate(r['日付'])){if(o0>0)p.登板++;return;}
     ['打数','安打','二塁打','三塁打','本塁打','打点','得点','四球','死球','犠打','盗塁','三振','被安打','失点','自責点','奪三振','与四球','与死球','被本塁打','内野安打','犠飛','進塁打','野選','敵失','打撃妨害','振り逃げ','併殺打','盗塁死','失策'].forEach(function(k){p[k]+=num(r[k]);});
     var o=outs(r['投球回']);p.アウト+=o;if(o>0&&isDate(r['日付']))p.登板++;
   });
