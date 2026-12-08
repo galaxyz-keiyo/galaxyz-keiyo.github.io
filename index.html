@@ -377,13 +377,13 @@ function vStats(){
     h+='</div>';}
   return h+'</div><div class="note">防御率＝自責点×'+INNINGS+'÷投球回（'+INNINGS+'イニング換算）。投球回の「.1」は1/3回、「.2」は2/3回。</div>';
 }
-// 守備位置（1投 2捕 3一 4二 5三 6遊 7左 8中 9右）と先発・途中の回数
+// 守備位置（1投 2捕 3一 4二 5三 6遊 7左 8中 9右）と先発・中継の回数
 var POS={'1':'投手','2':'捕手','3':'一塁','4':'二塁','5':'三塁','6':'遊撃','7':'左翼','8':'中堅','9':'右翼','DH':'指名打者','dh':'指名打者'};
 function posOf(n){var c={},st=0,sub=0;(D.batting||[]).filter(inYear).forEach(function(r){if(r['名前']!==n||!isDate(r['日付']))return;
   var v=String(r['守備位置']||'').trim().replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-65248);});if(v){var k=POS[v]||v;c[k]=(c[k]||0)+1;}
-  var t=String(r['出場区分']||'').trim();if(t==='先発')st++;else if(t==='途中')sub++;});
+  var t=String(r['出場区分']||'').trim();if(t==='先発')st++;else if(t==='中継'||t==='途中')sub++;});
   var a=Object.keys(c).sort(function(x,y){return c[y]-c[x];}).map(function(k){return k+c[k];});
-  var out=[];if(a.length)out.push('守備位置：'+a.join('・'));if(st||sub)out.push('先発'+st+'・途中'+sub);return out.join('　');}
+  var out=[];if(a.length)out.push('守備位置：'+a.join('・'));if(st||sub)out.push('先発'+st+'・中継'+sub);return out.join('　');}
 function pick(v){ST.sel=v;try{localStorage.setItem('gx_me',v);}catch(e){}render();}
 
 function load(s){D=typeof s==='string'?JSON.parse(s):s;
