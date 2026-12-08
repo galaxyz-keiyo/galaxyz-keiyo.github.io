@@ -230,7 +230,7 @@ function vRegister(){
   var names=members();
   return '<div class="me-bar"><div class="t">はじめに名前を選んでください（1回だけ）</div>'
     +'<select class="pick" id="regname" style="color:#202124"><option value="">名前を選ぶ</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(noName(n))+'</option>';}).join('')+'</select>'
-    +'<button class="send" onclick="doRegister(this)">この名前で登録</button><div style="font-size:11px;color:#ccc">間違えたときは監督に連絡してください</div></div>';
+    +'<button class="send" onclick="doRegister(this)">この名前で登録</button><div style="font-size:11px;color:#ccc">間違えたときは立山に連絡してください</div></div>';
 }
 
 function api(body){return fetch(API.replace('?format=json',''),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
