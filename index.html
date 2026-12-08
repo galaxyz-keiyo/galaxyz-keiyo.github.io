@@ -81,7 +81,7 @@ function yr(r){var d=String(r['日付']||'').match(/(\d{4})\/\d{1,2}\/\d{1,2}/);
   return toY(r['年度'])||toY(r['予定ID']);}
 function rn(y){return num(toY(y));}
 // 名簿：入団年度〜退団年度の間なら在籍
-function enrolled(x){var a=String(x['入団年度']||'').trim(),b=String(x['退団年度']||'').trim(),y=rn(YEAR);
+function enrolled(x){if(x['休部'])return false;var a=String(x['入団年度']||'').trim(),b=String(x['退団年度']||'').trim(),y=rn(YEAR);
   if(a&&rn(a)>y)return false;if(b&&rn(b)<y)return false;return true;}
 function inYear(r){return yr(r)===YEAR;}
 // 名簿の引き当て（表示はフルネーム、なければ名前）
@@ -319,7 +319,7 @@ function vPlayers(){
   var U={};(D.umps||[]).filter(inYear).forEach(function(r){var n=String(r['名前']||'').trim();if(!n)return;U[n]=U[n]||{主審:0,塁審:0};if(r['役割']==='主審')U[n].主審++;else if(r['役割']==='塁審')U[n].塁審++;});
   var ro=(D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);});
   var known={};(D.roster||[]).forEach(function(x){known[x['名前']]=1;});ro.forEach(function(x){known[x['名前']]=2;});
-  Object.keys(A).concat(Object.keys(U)).forEach(function(n){if(known[n]!==2){known[n]=2;ro.push({'名前':n,'背番号':'','区分':'選手'});}});
+  Object.keys(A).concat(Object.keys(U)).forEach(function(n){if(known[n]!==2&&!RO(n)['休部']){known[n]=2;ro.push({'名前':n,'背番号':'','区分':'選手'});}});
   var staff=ro.filter(function(x){return x['区分']==='監督'||x['区分']==='マネージャー';}).sort(function(a,b){return (a['区分']==='監督'?0:1)-(b['区分']==='監督'?0:1);});
   var pl=ro.filter(function(x){return staff.indexOf(x)<0;}).sort(function(a,b){return (num(a['背番号'])||999)-(num(b['背番号'])||999);});
   var anyGames=pl.some(function(x){return A[x['名前']]&&A[x['名前']].出場;});
