@@ -115,16 +115,16 @@ function agg(){
   var P={},order=[];
   (D.batting||[]).filter(inYear).forEach(function(r){
     var n=String(r['名前']||'').trim();if(!n)return;
-    if(!P[n]){P[n]={名前:n,出場:0,集計行:false,打数:0,安打:0,二塁打:0,三塁打:0,本塁打:0,打点:0,得点:0,四球:0,死球:0,犠打:0,盗塁:0,三振:0,アウト:0,被安打:0,失点:0,自責点:0,奪三振:0,与四球:0,与死球:0,被本塁打:0,登板:0};order.push(n);}
+    if(!P[n]){P[n]={名前:n,出場:0,集計行:false,打数:0,安打:0,二塁打:0,三塁打:0,本塁打:0,打点:0,得点:0,四球:0,死球:0,犠打:0,盗塁:0,三振:0,アウト:0,被安打:0,失点:0,自責点:0,奪三振:0,与四球:0,与死球:0,被本塁打:0,内野安打:0,犠飛:0,進塁打:0,野選:0,敵失:0,打撃妨害:0,振り逃げ:0,併殺打:0,盗塁死:0,失策:0,登板:0};order.push(n);}
     var p=P[n];
     if(isDate(r['日付']))p.出場++;else p.集計行=true;
-    ['打数','安打','二塁打','三塁打','本塁打','打点','得点','四球','死球','犠打','盗塁','三振','被安打','失点','自責点','奪三振','与四球','与死球','被本塁打'].forEach(function(k){p[k]+=num(r[k]);});
+    ['打数','安打','二塁打','三塁打','本塁打','打点','得点','四球','死球','犠打','盗塁','三振','被安打','失点','自責点','奪三振','与四球','与死球','被本塁打','内野安打','犠飛','進塁打','野選','敵失','打撃妨害','振り逃げ','併殺打','盗塁死','失策'].forEach(function(k){p[k]+=num(r[k]);});
     var o=outs(r['投球回']);p.アウト+=o;if(o>0&&isDate(r['日付']))p.登板++;
   });
   return order.map(function(n){var p=P[n];
-    p.打席=p.打数+p.四球+p.死球+p.犠打;
+    p.打席=p.打数+p.四球+p.死球+p.犠打+p.犠飛+p.打撃妨害;p.与四死球=p.与四球+p.与死球;
     p.打率=p.打数?p.安打/p.打数:null;
-    p.出塁率=(p.打数+p.四球+p.死球)?(p.安打+p.四球+p.死球)/(p.打数+p.四球+p.死球):null;
+    p.出塁率=(p.打数+p.四球+p.死球+p.犠飛)?(p.安打+p.四球+p.死球)/(p.打数+p.四球+p.死球+p.犠飛):null;
     p.防御率=p.アウト?p.自責点*INNINGS*3/p.アウト:null;
     return p;});
 }
@@ -243,9 +243,9 @@ function gameRows(){
     var res=r['勝敗']||(x>y?'勝':x<y?'負':'分');
     var o={i:i,日付:r['日付'],相手:r['相手'],回戦:String(r['備考']||'').split('（')[0],勝敗:res,得点:x,失点:y,打席:null,打数:null,安打:null,打率:null,本塁打:null,盗塁:null,防御率:null,被安打:null,被本塁打:null,奪三振:null,与四死球:null};
     var L=B[r['日付']];
-    if(L){var t={打数:0,安打:0,四球:0,死球:0,犠打:0,本塁打:0,盗塁:0,自責点:0,被安打:0,被本塁打:0,奪三振:0,与四球:0,与死球:0},ou=0;
+    if(L){var t={打数:0,安打:0,四球:0,死球:0,犠打:0,本塁打:0,盗塁:0,自責点:0,被安打:0,被本塁打:0,奪三振:0,与四球:0,与死球:0,犠飛:0,打撃妨害:0},ou=0;
       L.forEach(function(b){Object.keys(t).forEach(function(k){t[k]+=num(b[k]);});ou+=outs(b['投球回']);});
-      o.打席=t.打数+t.四球+t.死球+t.犠打;o.打数=t.打数;o.安打=t.安打;o.打率=t.打数?t.安打/t.打数:null;o.本塁打=t.本塁打;o.盗塁=t.盗塁;
+      o.打席=t.打数+t.四球+t.死球+t.犠打+t.犠飛+t.打撃妨害;o.打数=t.打数;o.安打=t.安打;o.打率=t.打数?t.安打/t.打数:null;o.本塁打=t.本塁打;o.盗塁=t.盗塁;
       if(ou){o.防御率=t.自責点*INNINGS*3/ou;o.被安打=t.被安打;o.被本塁打=t.被本塁打;o.奪三振=t.奪三振;o.与四死球=t.与四球+t.与死球;}}
     return o;});
 }
@@ -309,8 +309,8 @@ function vPlayers(){
 }
 
 // 並べ替え（列見出しをタップ）
-var BCOLS=[['名前','選手'],['打席','打席'],['打数','打数'],['安打','安打'],['打率','打率'],['出塁率','出塁率'],['本塁打','本'],['打点','打点'],['盗塁','盗塁'],['四球','四球'],['三振','三振']];
-var PCOLS=[['名前','投手'],['登板','登板'],['アウト','投球回'],['防御率','防御率'],['奪三振','奪三振'],['被安打','被安打'],['与四球','与四球'],['失点','失点'],['自責点','自責点']];
+var BCOLS=[['名前','選手'],['打席','打席'],['打数','打数'],['安打','安打'],['打率','打率'],['出塁率','出塁率'],['二塁打','二塁打'],['三塁打','三塁打'],['本塁打','本塁打'],['打点','打点'],['得点','得点'],['盗塁','盗塁'],['四球','四球'],['死球','死球'],['犠打','犠打'],['犠飛','犠飛'],['三振','三振'],['併殺打','併殺打'],['失策','失策']];
+var PCOLS=[['名前','投手'],['登板','登板'],['アウト','投球回'],['防御率','防御率'],['奪三振','奪三振'],['被安打','被安打'],['被本塁打','被本塁打'],['与四死球','与四死球'],['失点','失点'],['自責点','自責点']];
 function sortB(k){if(ST.bk===k)ST.bd=-ST.bd;else{ST.bk=k;ST.bd=(k==='名前'?1:-1);}render();}
 function sortP(k){if(ST.pk===k)ST.pd=-ST.pd;else{ST.pk=k;ST.pd=(k==='名前'||k==='防御率'?1:-1);}render();}
 function cmp(k,dir){return function(x,y){var a=x[k],b=y[k];
@@ -339,19 +339,19 @@ function vStats(){
   var pc=me.アウト>0;
   h+=card('防御率',cell(me,'防御率'))+card('失点',pc?d0(me.失点):'–')+card('奪三振',pc?d0(me.奪三振):'–')+card('与四死球',pc?d0(me.与四球+me.与死球):'–')+'</div>';
   // 打撃
-  var c='110px repeat(10,minmax(40px,1fr))';
+  var c='110px repeat(18,minmax(44px,1fr))';
   var q=ps.filter(function(p){return p.打席>=req&&req>0;}).sort(cmp(ST.bk,ST.bd));
   var nq=ps.filter(function(p){return !(p.打席>=req&&req>0);}).sort(cmp(ST.bk,ST.bd));
   var row=function(p,sub){return '<div class="row r'+(sub?' sub':'')+(p.名前===ST.sel?' me':'')+'" '+grid(c)+'>'+BCOLS.map(function(col,i){return '<span'+(i?'':' style="text-align:left"')+(col[0]==='打率'?' class="b"':'')+'>'+cell(p,col[0])+'</span>';}).join('')+'</div>';};
-  h+='<h3>打撃成績</h3><div class="box scroll"><div style="min-width:610px"><div class="row hd r" '+grid(c)+'>'+head(BCOLS,ST.bk,ST.bd,'sortB')+'</div>';
+  h+='<h3>打撃成績</h3><div class="box scroll"><div style="min-width:900px"><div class="row hd r" '+grid(c)+'>'+head(BCOLS,ST.bk,ST.bd,'sortB')+'</div>';
   if(q.length)h+='<div class="sec">規定打席到達（'+req+'打席以上）</div>';
   q.forEach(function(p){h+=row(p,false);});
   if(nq.length)h+='<div class="sec">規定打席未満</div>';
   nq.forEach(function(p){h+=row(p,true);});
-  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝チームの消化試合数（'+gcount+'）×1。打席＝打数＋四球＋死球＋犠打。表は横にスクロールできます。</div>';
+  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝チームの消化試合数（'+gcount+'）×1。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
   // 投手
   var pit=ps.filter(function(p){return p.アウト>0;}).sort(cmp(ST.pk,ST.pd));
-  var c2='110px repeat(8,minmax(40px,1fr))';
+  var c2='110px repeat(9,minmax(48px,1fr))';
   h+='<h3>投手成績</h3><div class="box scroll">';
   if(!pit.length)h+='<div class="empty">この年度の投手記録はまだありません</div>';
   else{h+='<div style="min-width:530px"><div class="row hd r" '+grid(c2)+'>'+head(PCOLS,ST.pk,ST.pd,'sortP')+'</div>';
