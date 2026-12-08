@@ -186,7 +186,7 @@ function calBox(){var w=ICS.replace(/^https:/,'webcal:'),g='https://calendar.goo
    +'<div class="opts"><button class="opt" onclick="openOut(\''+w+'\')">iPhoneのカレンダー</button><button class="opt" onclick="openOut(\''+g+'\')">Googleカレンダー</button></div></div>';}
 function calLinks(r){var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);if(!m)return '';
   var t=String(r['開始']||'').match(/(\d{1,2}):(\d{2})/),p2=function(n){return (n<10?'0':'')+n;},dt;
-  if(t){var s=new Date(+m[1],m[2]-1,+m[3],+t[1],+t[2]),e=new Date(s.getTime()+3*3600000),f=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';};dt=f(s)+'/'+f(e);}
+  if(t){var s=new Date(+m[1],m[2]-1,+m[3],+t[1],+t[2]),e=new Date(s.getTime()+2*3600000),f=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';};dt=f(s)+'/'+f(e);}
   else{var d1=new Date(+m[1],m[2]-1,+m[3]),d2=new Date(+m[1],m[2]-1,+m[3]+1),g=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());};dt=g(d1)+'/'+g(d2);}
   var title='GALAXYZ '+(r['種類']||'予定')+(r['相手']&&r['相手']!=='-'?' vs '+r['相手']:'');
   var gu='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+dt+'&ctz=Asia/Tokyo'+(r['球場']&&r['球場']!=='-'?'&location='+encodeURIComponent(r['球場']):'')+'&details='+encodeURIComponent('出欠の回答：https://liff.line.me/'+LIFF_ID+'?p=schedule');
