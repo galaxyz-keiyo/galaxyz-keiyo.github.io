@@ -367,7 +367,7 @@ function vStats(){
   var me=ps.filter(function(p){return p.名前===ST.sel;})[0];
   var card=function(l,v){return '<div class="card"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';};
   var h='<h2>個人成績｜'+yearName(YEAR)+'</h2><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#5F6368">選手を選ぶ<select class="pick" onchange="pick(this.value)">'
-    +ps.map(function(p){return '<option value="'+esc(p.名前)+'"'+(p.名前===ST.sel?' selected':'')+'>'+esc(noName(p.名前))+'</option>';}).join('')+'</select></label>';
+    +ps.slice().sort(function(a,b){return (num(RO(a.名前)['背番号'])||999)-(num(RO(b.名前)['背番号'])||999);}).map(function(p){return '<option value="'+esc(p.名前)+'"'+(p.名前===ST.sel?' selected':'')+'>'+esc(noName(p.名前))+'</option>';}).join('')+'</select></label>';
   h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
     +card('打数',d0(me.打数))+card('安打',d0(me.安打))+card('打率',cell(me,'打率'))+card('出塁率',cell(me,'出塁率'))
     +card('打点',d0(me.打点))+card('盗塁',d0(me.盗塁))+card('本塁打',d0(me.本塁打))+card('四球',d0(me.四球));
