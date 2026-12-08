@@ -180,7 +180,7 @@ function vSchedule(){
 // ---- カレンダー ----
 var ICS=API.replace('format=json','format=ics');
 function openOut(u){try{if(window.liff&&liff.isInClient&&liff.isInClient()){liff.openWindow({url:u,external:true});return;}}catch(e){}location.href=u;}
-function calBox(){var w=ICS.replace(/^https:/,'webcal:'),g='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(w);
+function calBox(){var c=D&&D.calId,w=c?'webcal://calendar.google.com/calendar/ical/'+encodeURIComponent(c)+'/public/basic.ics':ICS.replace(/^https:/,'webcal:'),g='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(c||w);
   return '<div class="box" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px"><b style="font-size:14px">チームの予定を自分のカレンダーに自動で入れる</b>'
    +'<div class="note" style="margin:0">最初に1回設定すれば、予定の追加・変更・中止が自動で反映されます（反映には時間差があります。急な中止はLINEで確認してください）。</div>'
    +'<div class="opts"><button class="opt" onclick="openOut(\''+w+'\')">iPhoneのカレンダー</button><button class="opt" onclick="openOut(\''+g+'\')">Googleカレンダー</button></div></div>';}
