@@ -227,10 +227,10 @@ function evCard(r){
 function setD(id,k,v){DRAFT[id][k]=v;render();var e=document.getElementById('ev-'+id);if(e)e.scrollIntoView({block:'nearest'});}
 
 function vRegister(){
-  var names=members();
+  var reg=D.registered||[],names=members().filter(function(n){return reg.indexOf(n)<0;});
   return '<div class="me-bar"><div class="t">はじめに名前を選んでください（1回だけ）</div>'
     +'<select class="pick" id="regname" style="color:#202124"><option value="">名前を選ぶ</option>'+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(noName(n))+'</option>';}).join('')+'</select>'
-    +'<button class="send" onclick="doRegister(this)">この名前で登録</button><div style="font-size:11px;color:#ccc">間違えたときは立山に連絡してください</div></div>';
+    +'<button class="send" onclick="doRegister(this)">この名前で登録</button><div style="font-size:11px;color:#ccc">自分の名前がないとき・間違えたときは立山に連絡してください</div></div>';
 }
 
 function api(body){return fetch(API.replace('?format=json',''),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
