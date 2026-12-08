@@ -142,7 +142,7 @@ function agg(){
 function deadline(r){var m=String(r['締切']||'').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3],21,0):null;}
 function takesAtt(r){return !!deadline(r);}
 function canceled(r){return String(r['状態']||'').indexOf('中止')>=0;}
-function members(){return (D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);}).map(function(x){return x['名前'];});}
+function members(){return (D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);}).sort(function(a,b){return (num(a['背番号'])||999)-(num(b['背番号'])||999);}).map(function(x){return x['名前'];});}
 function ansOf(id){var o={};(D.answers||[]).forEach(function(a){if(a['予定ID']===id)o[a['名前']]=a;});return o;}
 function stClass(v){return !v?'none':v==='出場'?'ok':v==='出場（仮）'?'tent':'off';}
 function upcoming(){var today=new Date();today.setHours(0,0,0,0);
