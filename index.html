@@ -255,11 +255,13 @@ function initLiff(){
   }).catch(function(){ME.ready=true;render();});
 }
 
+// URLをリンクにする（http/httpsのみ）
+function lk(s){return esc(s).replace(/https?:\/\/[^\s<>"]+/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener" style="color:#A33A00">'+u+'</a>';});}
 function vNews(){
   var n=(D.news||[]).filter(function(r){return !yr(r)||yr(r)===YEAR;}).sort(function(a,b){return String(b['日付']).localeCompare(String(a['日付']));});
   var h='<h2>お知らせ｜'+yearName(YEAR)+'</h2><div class="box">';
   if(!n.length)h+='<div class="empty">お知らせはありません</div>';
-  n.forEach(function(r){h+='<div class="row" '+grid('48px 56px minmax(0,1fr)')+' style="line-height:1.5"><span>'+md(r['日付'])+'</span><span class="'+(r['種類']==='大事'?'red':'g')+'">'+esc(r['種類'])+'</span><span>'+esc(r['内容'])+'</span></div>';});
+  n.forEach(function(r){h+='<div class="row" '+grid('48px 56px minmax(0,1fr)')+' style="line-height:1.5"><span>'+md(r['日付'])+'</span><span class="'+(r['種類']==='大事'?'red':'g')+'">'+esc(r['種類'])+'</span><span style="overflow-wrap:anywhere">'+lk(r['内容'])+'</span></div>';});
   return h+'</div>';
 }
 
