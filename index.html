@@ -10,11 +10,14 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F1F3F4;color:#202124;font-family:'Hiragino Sans','Noto Sans JP',sans-serif;-webkit-text-size-adjust:100%}
-header{height:52px;background:#fff;border-bottom:1px solid #DADCE0;display:flex;align-items:center;gap:8px;padding:0 12px}
+header{overflow:hidden;height:52px;background:#fff;border-bottom:1px solid #DADCE0;display:flex;align-items:center;gap:8px;padding:0 12px}
 .logo{width:30px;height:30px;border-radius:15px;background:#1A1A1A;color:#F97709;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
 .ttl{font-size:15px;font-weight:700}
 #year{height:30px;border:1px solid #F97709;border-radius:15px;background:#FFF1E5;color:#1A1A1A;font-weight:700;font-size:13px;padding:0 8px;font-family:inherit;flex:0 0 auto}
-.upd{margin-left:auto;font-size:10px;color:#5F6368;text-align:right}
+.upd{font-size:11px;color:#3C4043;text-align:center;padding:4px 0 16px}
+html.xl .ttl{display:none}
+#fz{margin-left:auto;height:30px;border:1px solid #1A1A1A;border-radius:15px;background:#1A1A1A;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:0 10px;flex:0 0 auto;cursor:pointer}
+body{zoom:var(--z,1.25)}
 nav{position:sticky;top:0;z-index:5;background:#1A1A1A;display:flex;overflow-x:auto}
 nav button{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:13px;padding:12px 6px;white-space:nowrap;cursor:pointer}
 nav button.on{background:#F97709;color:#1A1A1A;font-weight:700}
@@ -24,41 +27,42 @@ main{padding:12px;display:flex;flex-direction:column;gap:10px}
 h2{font-size:16px;margin:0}h3{font-size:14px;margin:6px 0 0}
 .box{background:#fff;border:1px solid #DADCE0;border-radius:6px}
 .row{display:grid;column-gap:6px;padding:8px 10px;border-bottom:1px solid #F1F3F4;font-size:12px;align-items:center}
-.row.hd{font-size:11px;color:#5F6368;border-bottom:1px solid #DADCE0}
+.rost .row{column-gap:3px}
+.row.hd{font-size:11px;color:#3C4043;border-bottom:1px solid #DADCE0}
 .row:last-child{border-bottom:0}
-.r{text-align:right}.b{font-weight:700}.g{color:#5F6368}.red{color:#B3261E;font-weight:700}.win{color:#A33A00;font-weight:700}
-.note{font-size:11px;color:#5F6368;line-height:1.6}
+.r{text-align:right}.b{font-weight:700}.g{color:#3C4043}.red{color:#B3261E;font-weight:700}.win{color:#A33A00;font-weight:700}
+.note{font-size:11px;color:#3C4043;line-height:1.6}
 .cards{display:grid;gap:6px}
 .card{background:#fff;border:1px solid #DADCE0;border-radius:6px;padding:7px 9px}
-.card .l{font-size:11px;color:#5F6368}.card .v{font-size:19px;font-weight:700}
+.card .l{font-size:11px;color:#3C4043}.card .v{font-size:19px;font-weight:700}
 .ev{background:#fff;border:1px solid #DADCE0;border-left:4px solid #F97709;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}
 .ev .d{font-size:15px;font-weight:700}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#1A1A1A;color:#fff;margin-right:6px}
 .tag.o{background:#F97709;color:#1A1A1A}
 select.pick{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;background:#fff;font-size:14px;padding:0 8px;font-family:inherit}
 .scroll{overflow-x:auto}.me{background:#FFF1E5;font-weight:700}
-.sub{color:#9AA0A6}.sub.me{background:#FFF8F2}
-.sec{font-size:11px;color:#9AA0A6;background:#FAFAFA;padding:6px 10px;border-bottom:1px solid #F1F3F4}
+.sub{color:#6B7075}.sub.me{background:#FFF8F2}
+.sec{font-size:11px;color:#6B7075;background:#FAFAFA;padding:6px 10px;border-bottom:1px solid #F1F3F4}
 .hd span[data-k]{cursor:pointer;user-select:none}
 .hd span.on{color:#A33A00;font-weight:700}
-.empty{padding:16px;text-align:center;font-size:13px;color:#5F6368}
+.empty{padding:16px;text-align:center;font-size:13px;color:#3C4043}
 .me-bar{background:#1A1A1A;color:#fff;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .me-bar .t{font-weight:700;font-size:14px}.alert{background:#B3261E;color:#fff;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:700}
 .st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
-.st.none{background:#FDECEA;color:#B3261E}.st.tent{background:#FFF1E5;color:#A33A00}.st.ok{background:#E6F4EA;color:#137333}.st.off{background:#F1F3F4;color:#5F6368}
+.st.none{background:#FDECEA;color:#B3261E}.st.tent{background:#FFF1E5;color:#A33A00}.st.ok{background:#E6F4EA;color:#137333}.st.off{background:#F1F3F4;color:#3C4043}
 .opts{display:flex;flex-wrap:wrap;gap:6px}.opt{flex:1 1 auto;min-width:64px;height:40px;border:1px solid #DADCE0;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;padding:0 8px}
 .opt.on{background:#F97709;border-color:#F97709;color:#1A1A1A;font-weight:700}
 .send{height:44px;border:0;border-radius:8px;background:#F97709;color:#1A1A1A;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .send:disabled{opacity:.5}.memo{height:38px;border:1px solid #DADCE0;border-radius:8px;padding:0 10px;font:inherit;font-size:13px}
 .cancel{background:#B3261E;color:#fff;font-weight:700;border-radius:6px;padding:6px 10px;font-size:13px}
-.cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:#5F6368}.cnt b{display:block;font-size:16px;color:#202124}
-details summary{font-size:12px;color:#5F6368;cursor:pointer}.who{font-size:12px;line-height:1.7}
-.load{padding:40px;text-align:center;color:#5F6368;font-size:13px}
+.cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:#3C4043}.cnt b{display:block;font-size:16px;color:#202124}
+details summary{font-size:12px;color:#3C4043;cursor:pointer}.who{font-size:12px;line-height:1.7}
+.load{padding:40px;text-align:center;color:#3C4043;font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="logo">G</div><div class="ttl">GALAXYZ</div><select id="year" onchange="setYear(this.value)" aria-label="年度"></select><div class="upd" id="upd"></div></header>
+<header><div class="logo">G</div><div class="ttl">GALAXYZ</div><select id="year" onchange="setYear(this.value)" aria-label="年度"></select><button id="fz" onclick="fzNext()" aria-label="文字の大きさ">文字 大</button></header>
 <nav id="nav"></nav>
-<main id="main"><div class="load">読み込み中…</div></main>
+<main id="main"><div class="load">読み込み中…</div></main><div class="upd" id="upd"></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbyHAWH37vaHYUfeD7LZs4eQDQZc-bME0nVSj_KOFP2GPQYqY2XMgH51DiOb3WKt-SYZZQ/exec?format=json';
 var LIFF_ID='2013035059-1rdeHiAs';// LINE Developersで作ったLIFFのID
@@ -99,6 +103,10 @@ function todo(){if(!D||!ME.name)return 0;var now=new Date(),n=0;
     var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];if(v!=='出場'&&v!=='欠席')n++;});return n;}
 function nav(){var k=todo();document.getElementById('nav').innerHTML=TABS.map(function(t){return '<button class="'+(t[0]===TAB?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+(t[0]==='schedule'&&k?'<span class="bdg">'+k+'</span>':'')+'</button>';}).join('');}
 function go(t){TAB=t;render();window.scrollTo(0,0);try{history.replaceState(null,'','?p='+t);}catch(e){}}
+// 文字の大きさ（標準・大・特大）
+var FZ=[['標準',1],['大',1.25],['特大',1.45]],FI=1;try{var s=localStorage.getItem('gx_fz');if(s!==null&&FZ[+s])FI=+s;}catch(e){}
+function fzApply(){document.documentElement.style.setProperty('--z',FZ[FI][1]);document.documentElement.classList.toggle('xl',FI===2);var b=document.getElementById('fz');if(b)b.textContent='文字 '+FZ[FI][0];}
+function fzNext(){FI=(FI+1)%FZ.length;try{localStorage.setItem('gx_fz',FI);}catch(e){}fzApply();}
 function setYear(y){YEAR=y;try{localStorage.setItem('gx_year',y);}catch(e){}render();}
 function render(){nav();var m=document.getElementById('main');if(!D){m.innerHTML='<div class="load">読み込み中…</div>';return;}
   m.innerHTML=({schedule:vSchedule,news:vNews,team:vTeam,players:vPlayers,stats:vStats}[TAB]||vSchedule)();}
@@ -191,7 +199,7 @@ function calLinks(r){var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,
   var title='GALAXYZ '+(r['種類']||'予定')+(r['相手']&&r['相手']!=='-'?' vs '+r['相手']:'');
   var gu='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+dt+'&ctz=Asia/Tokyo'+(r['球場']&&r['球場']!=='-'?'&location='+encodeURIComponent(r['球場']):'')+'&details='+encodeURIComponent('出欠の回答：https://liff.line.me/'+LIFF_ID+'?p=schedule');
   var iu=ICS+'&id='+encodeURIComponent(r['予定ID']);
-  return '<div style="font-size:12px;color:#5F6368">この予定だけカレンダーに追加：<a href="#" onclick="openOut(\''+iu+'\');return false">iPhone</a>／<a href="#" onclick="openOut(\''+gu.replace(/'/g,'%27')+'\');return false">Google</a></div>';}
+  return '<div style="font-size:12px;color:#3C4043">この予定だけカレンダーに追加：<a href="#" onclick="openOut(\''+iu+'\');return false">iPhone</a>／<a href="#" onclick="openOut(\''+gu.replace(/'/g,'%27')+'\');return false">Google</a></div>';}
 
 function evCard(r){
   var id=r['予定ID'],ump=r['審判当番']&&r['審判当番']!=='なし'&&r['審判当番']!=='-';
@@ -218,7 +226,7 @@ function evCard(r){
     h+='<div style="border-top:1px solid #F1F3F4;padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:8px">'
       +'<div style="display:flex;justify-content:space-between;align-items:center"><b>あなたの回答</b><span class="st '+stClass(mine&&mine['回答'])+'">'+(mine?mine['回答']:'未回答')+'</span></div>'
       +'<div class="opts">'+['出場','出場（仮）','欠席','未定'].map(function(v){return '<button class="opt'+(d.status===v?' on':'')+'" onclick="setD(\''+id+'\',\'status\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
-    if(ump)h+='<div style="font-size:12px;color:#5F6368">審判を担当できますか</div><div class="opts">'+['主審できる','塁審できる','できない'].map(function(v){return '<button class="opt'+(d.ump===v?' on':'')+'" onclick="setD(\''+id+'\',\'ump\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
+    if(ump)h+='<div style="font-size:12px;color:#3C4043">審判を担当できますか</div><div class="opts">'+['主審できる','塁審できる','できない'].map(function(v){return '<button class="opt'+(d.ump===v?' on':'')+'" onclick="setD(\''+id+'\',\'ump\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
     h+='<input class="memo" placeholder="ひとこと（例：30分ほど遅れます）" value="'+esc(d.memo||'')+'" oninput="DRAFT[\''+id+'\'].memo=this.value">'
       +'<button class="send" '+(d.status?'':'disabled')+' onclick="sendAns(\''+id+'\',this)">'+(mine?'回答を変更する':'回答する')+'</button></div>';
   }
@@ -261,7 +269,7 @@ function vNews(){
   var n=(D.news||[]).filter(function(r){return !yr(r)||yr(r)===YEAR;}).sort(function(a,b){return String(b['日付']).localeCompare(String(a['日付']));});
   var h='<h2>お知らせ｜'+yearName(YEAR)+'</h2><div class="box">';
   if(!n.length)h+='<div class="empty">お知らせはありません</div>';
-  n.forEach(function(r){h+='<div class="row" '+grid('48px 56px minmax(0,1fr)')+' style="line-height:1.5"><span>'+md(r['日付'])+'</span><span class="'+(r['種類']==='大事'?'red':'g')+'">'+esc(r['種類'])+'</span><span style="overflow-wrap:anywhere">'+lk(r['内容'])+'</span></div>';});
+  n.forEach(function(r){h+='<div class="row" '+grid('40px 44px minmax(0,1fr)')+' style="line-height:1.5"><span>'+md(r['日付'])+'</span><span class="'+(r['種類']==='大事'?'red':'g')+'">'+esc(r['種類'])+'</span><span style="overflow-wrap:anywhere">'+lk(r['内容'])+'</span></div>';});
   return h+'</div>';
 }
 
@@ -327,12 +335,12 @@ function vPlayers(){
   var anyGames=pl.some(function(x){return A[x['名前']]&&A[x['名前']].出場;});
   var h='<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>名簿｜'+yearName(YEAR)+'</h2><span class="g" style="font-size:12px">選手'+pl.length+'名</span></div>';
   // 出場と審判を1つの表に（間を空けて別の合計）
-  var c='40px minmax(0,1fr) 40px 14px 36px 36px 44px';
+  var c='22px minmax(0,1fr) 26px 2px 24px 24px 28px';
   var rows=pl.map(function(x,i){var p=A[x['名前']],u=U[x['名前']]||{主審:0,塁審:0};return {no:x['背番号'],n:x['名前'],g:p?p.出場:0,p:u.主審,b:u.塁審,i:i};});
   var tg=0,tp=0,tb=0;rows.forEach(function(r){tg+=r.g;tp+=r.p;tb+=r.b;});
   var sep='<span style="border-left:1px solid #DADCE0;height:100%"></span>';
-  h+='<div class="box"><div class="row hd" '+grid(c)+'><span>背番号</span><span>名前</span><span class="r">出場</span>'+sep+'<span class="r">主審</span><span class="r">塁審</span><span class="r">審判計</span></div>';
-  rows.forEach(function(r){h+='<div class="row" '+grid(c)+' style="font-size:13px"><span class="b">'+(r.no?esc(r.no):'–')+'</span><span>'+esc(fullName(r.n))+'</span><span class="r b">'+d0(r.g)+'</span>'+sep+'<span class="r">'+d0(r.p)+'</span><span class="r">'+d0(r.b)+'</span><span class="r b">'+d0(r.p+r.b)+'</span></div>';});
+  h+='<div class="box rost"><div class="row hd" '+grid(c)+'><span>No</span><span>名前</span><span class="r">出場</span>'+sep+'<span class="r">主審</span><span class="r">塁審</span><span class="r">審判</span></div>';
+  rows.forEach(function(r){h+='<div class="row" '+grid(c)+' style="font-size:13px"><span class="b">'+(r.no?esc(r.no):'–')+'</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(fullName(r.n))+'</span><span class="r b">'+d0(r.g)+'</span>'+sep+'<span class="r">'+d0(r.p)+'</span><span class="r">'+d0(r.b)+'</span><span class="r b">'+d0(r.p+r.b)+'</span></div>';});
   h+='<div class="row" '+grid(c)+' style="font-size:12px;background:#FAFAFA"><span></span><span class="g">合計</span><span class="r b">'+d0(tg)+'</span>'+sep+'<span class="r b">'+tp+'</span><span class="r b">'+tb+'</span><span class="r b">'+(tp+tb)+'</span></div></div>';
   if(!anyGames)h+='<div class="note">この年度は試合ごとの記録がないため、出場数は出せません（シーズン合計のみ）。</div>';
   var sU=staff.filter(function(x){var u=U[x['名前']];return u&&(u.主審+u.塁審);});
@@ -368,7 +376,7 @@ function vStats(){
   if(!ST.sel||!ps.some(function(p){return p.名前===ST.sel;})){var s='';try{s=localStorage.getItem('gx_me')||'';}catch(e){}ST.sel=ps.some(function(p){return p.名前===s;})?s:ps[0].名前;}
   var me=ps.filter(function(p){return p.名前===ST.sel;})[0];
   var card=function(l,v){return '<div class="card"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';};
-  var h='<h2>個人成績｜'+yearName(YEAR)+'</h2><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#5F6368">選手を選ぶ<select class="pick" onchange="pick(this.value)">'
+  var h='<h2>個人成績｜'+yearName(YEAR)+'</h2><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#3C4043">選手を選ぶ<select class="pick" onchange="pick(this.value)">'
     +ps.slice().sort(function(a,b){return (num(RO(a.名前)['背番号'])||999)-(num(RO(b.名前)['背番号'])||999);}).map(function(p){return '<option value="'+esc(p.名前)+'"'+(p.名前===ST.sel?' selected':'')+'>'+esc(noName(p.名前))+'</option>';}).join('')+'</select></label>';
   h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
     +card('打数',d0(me.打数))+card('安打',d0(me.安打))+card('打率',cell(me,'打率'))+card('出塁率',cell(me,'出塁率'))
@@ -415,7 +423,7 @@ function load(s){D=typeof s==='string'?JSON.parse(s):s;
   sel.innerHTML=ys.map(function(y){return '<option value="'+y+'"'+(y===YEAR?' selected':'')+'>'+yearName(y)+'</option>';}).join('');
   sel.style.display=ys.length?'':'none';
   document.getElementById('upd').textContent=D.updated?D.updated+' 更新':'';render();}
-nav();initLiff();
+fzApply();nav();initLiff();
 try{var c=localStorage.getItem('gx_data3');if(c)load(c);}catch(e){}
 fetch(API).then(function(r){return r.text();}).then(function(t){load(t);try{localStorage.setItem('gx_data3',t);}catch(e){}})
  .catch(function(){if(!D)document.getElementById('main').innerHTML='<div class="load">読み込めませんでした。少し待って開き直してください。</div>';});
