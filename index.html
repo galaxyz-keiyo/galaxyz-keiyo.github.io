@@ -375,7 +375,7 @@ function head(cols,key,dir,fn){return cols.map(function(c,i){return '<span data-
 
 function vStats(){
   var ps=agg();
-  var gcount=games().length,req=gcount*1;
+  var gcount=games().length,req=Math.round(gcount*0.75*10)/10;
   if(!ps.length)return '<h2>個人成績｜'+yearName(YEAR)+'</h2><div class="box empty">この年度の成績はまだありません</div>';
   if(!ST.sel||!ps.some(function(p){return p.名前===ST.sel;})){var s='';try{s=localStorage.getItem('gx_me')||'';}catch(e){}ST.sel=ps.some(function(p){return p.名前===s;})?s:ps[0].名前;}
   var me=ps.filter(function(p){return p.名前===ST.sel;})[0];
@@ -398,7 +398,7 @@ function vStats(){
   q.forEach(function(p){h+=row(p,false);});
   if(nq.length)h+='<div class="sec">規定打席未満</div>';
   nq.forEach(function(p){h+=row(p,true);});
-  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝チームの消化試合数（'+gcount+'）×1。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
+  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝チームの消化試合数（'+gcount+'）×0.75。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
   // 投手
   var pit=ps.filter(function(p){return p.アウト>0;}).sort(cmp(ST.pk,ST.pd));
   var c2='110px repeat(12,minmax(56px,1fr))';
