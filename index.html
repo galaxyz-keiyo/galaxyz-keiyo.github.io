@@ -423,7 +423,7 @@ function load(s){D=typeof s==='string'?JSON.parse(s):s;
   var saved='';try{saved=localStorage.getItem('gx_year')||'';}catch(e){}
   // 既定は試合か成績がある一番新しい年度
   var withData=ys.filter(function(y){return (D.games||[]).some(function(r){return yr(r)===y;})||(D.batting||[]).some(function(r){return yr(r)===y;});});
-  if(!YEAR)YEAR=(ys.indexOf(saved)>=0?saved:(withData[0]||ys[0]||''));
+  if(!YEAR)YEAR=ys[0]||''; // 開いたときは一番新しい年（来期）
   sel.innerHTML=ys.map(function(y){return '<option value="'+y+'"'+(y===YEAR?' selected':'')+'>'+yearName(y)+'</option>';}).join('');
   sel.style.display=ys.length?'':'none';
   document.getElementById('upd').textContent=D.updated?D.updated+' 更新':'';render();}
