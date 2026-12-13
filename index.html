@@ -352,7 +352,7 @@ function vPlayers(){
   list=list.map(function(a,i){return [a[0],a[1],rk(a[0]),num(a[1]['背番号'])||999];}).sort(function(a,b){return a[2]-b[2]||a[3]-b[3];});
   h+='<h3>役員</h3><div class="box">';
   if(!list.length)h+='<div class="empty">名簿に登録がありません</div>';
-  list.forEach(function(a){var x=a[1];h+='<div class="row" '+grid('110px 36px minmax(0,1fr)')+' style="font-size:13px"><span class="g">'+esc(a[0])+'</span><span class="b">'+(String(x['背番号']||'').trim()?esc(x['背番号']):'')+'</span><span>'+esc(fullName(x['名前']))+'</span></div>';});
+  list.forEach(function(a){var x=a[1];h+='<div class="row" '+grid('minmax(0,1.15fr) 40px minmax(0,1fr)')+' style="font-size:13px"><span class="g">'+esc(a[0])+'</span><span class="b r">'+(String(x['背番号']||'').trim()?esc(x['背番号']):'')+'</span><span>'+esc(fullName(x['名前']))+'</span></div>';});
   return h+'</div><div class="note">出場は試合ごとの個人成績の行数、審判は審判の記録の回数で数えます。</div>';
 }
 
