@@ -153,6 +153,7 @@ function agg(){
 function deadline(r){var m=String(r['締切']||'').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3],21,0):null;}
 function takesAtt(r){return !!deadline(r);}
 function canceled(r){return String(r['状態']||'').indexOf('中止')>=0;}
+function isStaff(n){var k=RO(n)['区分'];return k==='監督'||k==='マネージャー';}
 function members(){return (D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);}).sort(function(a,b){return (num(a['背番号'])||999)-(num(b['背番号'])||999);}).map(function(x){return x['名前'];});}
 function ansOf(id){var o={};(D.answers||[]).forEach(function(a){if(a['予定ID']===id)o[a['名前']]=a;});return o;}
 function stClass(v){return !v?'none':v==='出場'?'ok':v==='出場（仮）'?'tent':'off';}
@@ -219,10 +220,11 @@ function evCard(r){
   if(!takesAtt(r))return h+'</div>';
   var dl=deadline(r),closed=dl&&new Date()>dl;
   h+='<div class="red">出欠の締切 '+md(r['締切'])+wd(r['締切'])+' 21:00'+(closed?'（締切済み）':'')+'</div>';
-  var A=ansOf(id),mem=members(),c={'出場':0,'出場（仮）':0,'欠席':0,'未定':0},none=[],up=0,ub=0;
+  var A=ansOf(id),staff=members().filter(isStaff),mem=members().filter(function(n){return !isStaff(n);}),c={'出場':0,'出場（仮）':0,'欠席':0,'未定':0},none=[],up=0,ub=0;
   mem.forEach(function(n){var a=A[n];if(!a){none.push(n);return;}c[a['回答']]=(c[a['回答']]||0)+1;
     if(a['回答']==='出場'||a['回答']==='出場（仮）'){if(a['審判']==='主審できる')up++;if(a['審判']==='塁審できる')ub++;}});
   h+='<div class="cnt"><div><b class="'+(c['出場']<=11?'red':'')+'">'+c['出場']+'</b>出場</div><div><b>'+c['出場（仮）']+'</b>出場（仮）</div><div><b>'+c['欠席']+'</b>欠席</div><div><b>'+c['未定']+'</b>未定</div><div><b class="'+(none.length?'red':'')+'">'+none.length+'</b>未回答</div></div>';
+  if(staff.length)h+='<div style="font-size:14px">'+staff.map(function(n){var a=A[n],v=a&&a['回答'];return esc(RO(n)['区分']||'')+' '+esc(fullName(n))+'：<span class="st '+stClass(v)+'">'+(v||'未回答')+'</span>';}).join('　')+'<span class="g" style="font-size:12px">（人数には数えません）</span></div>';
   if(ump)h+='<div class="g" style="font-size:12px">審判できる（出場・出場（仮）のうち）：主審'+up+'人／塁審'+ub+'人</div>';
   if(none.length)h+='<details><summary>未回答の人（'+none.length+'人）</summary><div class="who">'+none.map(esc).join('、')+'</div></details>';
   var tent=mem.filter(function(n){return A[n]&&A[n]['回答']==='出場（仮）';});
