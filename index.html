@@ -72,7 +72,7 @@ var INNINGS=7; // 防御率は7イニング換算
 var QS=new URLSearchParams(location.search);var TAB=QS.get('p')||(function(){var st=QS.get('liff.state');if(st){var m=st.match(/p=(\w+)/);if(m)return m[1];}return '';})()||'schedule';
 if(TAB==='roster')TAB='players';
 var TABS=[['schedule','予定'],['news','お知らせ'],['team','チーム'],['stats','個人'],['players','名簿']];
-var ME={name:null,token:null,inLine:false,ready:false},DRAFT={},D=null,YEAR='',ST={sel:'',bk:'打率',bd:-1,pk:'防御率',pd:1,gk:'',gd:1};
+var ME={name:null,token:null,inLine:false,ready:false},DRAFT={},D=null,YEAR='',ST={sel:'',bk:'打率',bd:-1,pk:'防御率',pd:1,gk:'日付',gd:1};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function num(s){var n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?0:n;}
 function fmt3(v){return v>=1?v.toFixed(3):v.toFixed(3).slice(1);}
@@ -291,7 +291,8 @@ function gameRows(){
 var GCOLS=[['日付','月日'],['相手','対戦相手'],['回戦','回戦'],['勝敗','勝敗'],['得点','スコア'],['打席','打席'],['打数','打数'],['安打','安打'],['打率','打率'],['本塁打','本塁打'],['盗塁','盗塁'],['防御率','防御率'],['被安打','被安打'],['被本塁打','被本塁打'],['奪三振','奪三振'],['与四死球','与四死球']];
 function sortG(k){if(ST.gk===k)ST.gd=-ST.gd;else{ST.gk=k;ST.gd=(k==='防御率'||k==='日付'||k==='相手'||k==='回戦'?1:-1);}render();}
 function gcmp(k,dir){return function(x,y){var a=x[k],b=y[k];
-  if(k==='日付'||k==='相手'||k==='回戦'||k==='勝敗'){a=String(a||'');b=String(b||'');if(k==='日付'&&!a&&!b)return dir*(x.i-y.i);return dir*a.localeCompare(b,'ja')||(x.i-y.i);}
+  if(k==='日付'){var dk=function(v){var m=String(v||'').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);return m?m[1]+('0'+m[2]).slice(-2)+('0'+m[3]).slice(-2):'';};a=dk(a);b=dk(b);if(!a&&!b)return x.i-y.i;if(!a)return 1;if(!b)return -1;return dir*a.localeCompare(b)||(x.i-y.i);}
+  if(k==='相手'||k==='回戦'||k==='勝敗'){a=String(a||'');b=String(b||'');if(k==='日付'&&!a&&!b)return dir*(x.i-y.i);return dir*a.localeCompare(b,'ja')||(x.i-y.i);}
   if(k==='得点'){a=x.得点-x.失点;b=y.得点-y.失点;}
   if(a==null&&b==null)return x.i-y.i;if(a==null)return 1;if(b==null)return -1;return dir*(a-b)||(x.i-y.i);};}
 function gcell(o,k){var v=o[k];
@@ -376,7 +377,7 @@ function head(cols,key,dir,fn){return cols.map(function(c,i){return '<span data-
 
 function vStats(){
   var ps=agg();
-  var gcount=avgApp(),req=Math.round(gcount*0.75*10)/10;
+  var gcount=avgApp(),req=gcount;
   if(!ps.length)return '<h2>個人成績｜'+yearName(YEAR)+'</h2><div class="box empty">この年度の成績はまだありません</div>';
   if(!ST.sel||!ps.some(function(p){return p.名前===ST.sel;})){var s='';try{s=localStorage.getItem('gx_me')||'';}catch(e){}ST.sel=ps.some(function(p){return p.名前===s;})?s:ps[0].名前;}
   var me=ps.filter(function(p){return p.名前===ST.sel;})[0];
@@ -399,7 +400,7 @@ function vStats(){
   q.forEach(function(p){h+=row(p,false);});
   if(nq.length)h+='<div class="sec">規定打席未満</div>';
   nq.forEach(function(p){h+=row(p,true);});
-  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝全選手の平均出場数（'+gcount+'）×0.75。得点圏打率＝走者2塁・3塁の打席の打率（R9から記録）。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
+  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝全選手の平均出場数（'+gcount+'）。得点圏打率＝走者2塁・3塁の打席の打率（R9から記録）。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
   // 投手
   var pit=ps.filter(function(p){return p.アウト>0;}).sort(cmp(ST.pk,ST.pd));
   var c2='110px repeat(12,minmax(56px,1fr))';
