@@ -38,7 +38,7 @@ h2{font-size:16px;margin:0}h3{font-size:14px;margin:6px 0 0}
 .card{background:#fff;border:1px solid #DADCE0;border-radius:6px;padding:7px 9px}
 .card .l{font-size:11px;color:#3C4043}.card .v{font-size:19px;font-weight:700}
 .ev{background:#fff;border:1px solid #DADCE0;border-left:4px solid #F97709;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}
-.ev .d{font-size:18px;font-weight:700}.ev .op{font-size:15px;font-weight:600}.ev .pl{font-size:16px;font-weight:700;color:#202124}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#1A1A1A;color:#fff;margin-right:6px}
+.ev .d{font-size:18px;font-weight:700}.ev .mt{font-size:17px;font-weight:700;color:#B3261E}.ev .op{font-size:15px;font-weight:600}.ev .pl{font-size:16px;font-weight:700;color:#202124}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#1A1A1A;color:#fff;margin-right:6px}
 .tag.o{background:#F97709;color:#1A1A1A}
 select.pick{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;background:#fff;font-size:14px;padding:0 8px;font-family:inherit}
 .scroll{overflow-x:auto}.me{background:#FFF1E5;font-weight:700}
@@ -206,10 +206,12 @@ function calLinks(r){var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,
   var iu=ICS+'&id='+encodeURIComponent(r['予定ID']);
   return '<div style="font-size:12px;color:#3C4043">この予定だけカレンダーに追加：<a href="#" onclick="openOut(\''+iu+'\');return false">iPhone</a>／<a href="#" onclick="openOut(\''+gu.replace(/'/g,'%27')+'\');return false">Google</a></div>';}
 
+function meet(r){var v=String(r['集合']||'').trim();if(v&&v!=='-')return v;var t=String(r['開始']||'').match(/(\d{1,2}):(\d{2})/);if(!t)return '';var m=+t[1]*60+(+t[2])-(/試合|リーグ|大会|戦/.test(String(r['種類']||''))?40:10);return Math.floor(m/60)+':'+('0'+m%60).slice(-2);}
 function evCard(r){
   var id=r['予定ID'],ump=r['審判当番']&&r['審判当番']!=='なし'&&r['審判当番']!=='-';
   var h='<div class="ev" id="ev-'+esc(id)+'"><div><span class="tag">'+esc(r['種類']||'予定')+'</span>'+(ump?'<span class="tag o">審判当番</span>':'')+(canceled(r)?'<span class="cancel">中止</span>':'')+'</div>'
-   +'<div class="d">'+md(r['日付'])+wd(r['日付'])+(r['開始']&&r['開始']!=='-'?'　'+esc(r['開始']):'')+'</div>'
+   +'<div class="d">'+md(r['日付'])+wd(r['日付'])+(r['開始']&&r['開始']!=='-'?'　'+esc(r['開始'])+'開始':'')+'</div>'
+   +(meet(r)?'<div class="mt">集合 '+esc(meet(r))+'</div>':'')
    +(r['相手']&&r['相手']!=='-'?'<div class="op">'+esc(r['相手'])+'</div>':'')
    +(r['球場']&&r['球場']!=='-'?'<div class="pl">'+esc(r['球場'])+'</div>':'');
   if(canceled(r))return h+'<div class="red">この予定は中止です'+(r['状態']!=='中止'?'（'+esc(r['状態'])+'）':'')+'</div></div>';
