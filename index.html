@@ -175,6 +175,8 @@ function vSchedule(){
     att.forEach(function(r){var a=ansOf(r['予定ID'])[ME.name],v=a&&a['回答'];
       h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+title(r)+'</span><span class="st '+stClass(v)+'">'+(v||'未回答')+'</span></div>';});
     h+='</div>';
+  }else if(ME.ready&&ME.inLine&&ME.err){
+    h+='<div class="alert" style="display:flex;flex-direction:column;gap:8px">'+ME.err+'LINEのメニューから開き直してください。<button class="send" onclick="location.reload()">開き直す</button></div>';
   }else if(ME.ready&&ME.inLine){
     h+=vRegister();
   }else if(ME.ready){
@@ -261,7 +263,9 @@ function initLiff(){
     ME.inLine=liff.isInClient()||liff.isLoggedIn();
     if(!liff.isLoggedIn()){ME.ready=true;render();return;}
     ME.token=liff.getIDToken();
-    return api({action:'whoami',idToken:ME.token}).then(function(o){ME.name=o.ok?o.name:null;ME.ready=true;render();});
+    var dec=liff.getDecodedIDToken&&liff.getDecodedIDToken();
+    if(dec&&dec.exp&&dec.exp*1000<Date.now()+60000&&!/relogin=1/.test(location.search)){liff.logout();liff.login({redirectUri:location.href+(location.search?'&':'?')+'relogin=1'});return;}
+    return api({action:'whoami',idToken:ME.token}).then(function(o){if(o.ok)ME.name=o.name;else ME.err='本人確認ができませんでした。';ME.ready=true;render();}).catch(function(){ME.err='通信できませんでした。';ME.ready=true;render();});
   }).catch(function(){ME.ready=true;render();});
 }
 
