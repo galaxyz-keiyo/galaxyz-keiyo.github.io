@@ -326,6 +326,7 @@ function vTeam(){
   return h+'<div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。表は横にスクロールできます。打撃・投手の数字は、同じ日付の個人成績を合計しています'+(noPer?'（この年度は試合ごとの個人成績がないため空欄）':'')+'。防御率は'+INNINGS+'イニング換算。順位は試合結果シートの「順位」列の最新の値。</div>';
 }
 
+function avgApp(){var A={},U={},E={},N={};agg().forEach(function(p){A[p.名前]=p;});(D.umps||[]).filter(inYear).forEach(function(r){var n=String(r['名前']||'').trim();if(n)U[n]=1;});(D.roster||[]).filter(function(x){return x['名前']&&enrolled(x);}).forEach(function(x){E[x['名前']]=1;if(x['区分']!=='監督'&&x['区分']!=='マネージャー')N[x['名前']]=1;});Object.keys(A).concat(Object.keys(U)).forEach(function(n){if(!E[n])N[n]=1;});var k=Object.keys(N),t=0;k.forEach(function(n){t+=A[n]?A[n].出場:0;});return k.length?Math.round(t/k.length*10)/10:0;}
 function vPlayers(){
   var A={};agg().forEach(function(p){A[p.名前]=p;});
   var U={};(D.umps||[]).filter(inYear).forEach(function(r){var n=String(r['名前']||'').trim();if(!n)return;U[n]=U[n]||{主審:0,塁審:0};if(r['役割']==='主審')U[n].主審++;else if(r['役割']==='塁審')U[n].塁審++;});
@@ -375,7 +376,7 @@ function head(cols,key,dir,fn){return cols.map(function(c,i){return '<span data-
 
 function vStats(){
   var ps=agg();
-  var gcount=games().length,req=Math.round(gcount*0.75*10)/10;
+  var gcount=avgApp(),req=Math.round(gcount*0.75*10)/10;
   if(!ps.length)return '<h2>個人成績｜'+yearName(YEAR)+'</h2><div class="box empty">この年度の成績はまだありません</div>';
   if(!ST.sel||!ps.some(function(p){return p.名前===ST.sel;})){var s='';try{s=localStorage.getItem('gx_me')||'';}catch(e){}ST.sel=ps.some(function(p){return p.名前===s;})?s:ps[0].名前;}
   var me=ps.filter(function(p){return p.名前===ST.sel;})[0];
@@ -398,7 +399,7 @@ function vStats(){
   q.forEach(function(p){h+=row(p,false);});
   if(nq.length)h+='<div class="sec">規定打席未満</div>';
   nq.forEach(function(p){h+=row(p,true);});
-  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝チームの消化試合数（'+gcount+'）×0.75。得点圏打率＝走者2塁・3塁の打席の打率（R9から記録）。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
+  h+='</div></div><div class="note">見出しを押すと並べ替え（もう一度押すと逆順）。規定打席＝全選手の平均出場数（'+gcount+'）×0.75。得点圏打率＝走者2塁・3塁の打席の打率（R9から記録）。打席＝打数＋四球＋死球＋犠打＋犠飛＋打撃妨害。表は横にスクロールできます。</div>';
   // 投手
   var pit=ps.filter(function(p){return p.アウト>0;}).sort(cmp(ST.pk,ST.pd));
   var c2='110px repeat(12,minmax(56px,1fr))';
