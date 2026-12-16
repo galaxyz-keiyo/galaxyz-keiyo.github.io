@@ -311,12 +311,12 @@ function vTeam(){
   var cards=[['順位',rank?esc(rank)+(/位$/.test(rank)?'':'位'):'–'],['試合数',g.length],['勝敗',w+'勝'+l+'敗'+(d?d+'分':'')],['勝率',(w+l)?fmt3(w/(w+l)):'–'],['チーム打率',ab?fmt3(hit/ab):'–'],['総得点',f],['チーム防御率',ou?(er*INNINGS*3/ou).toFixed(2):'–'],['総失点',a]];
   var h='<h2>チーム成績｜'+yearName(YEAR)+'</h2><div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+cards.map(function(c){return '<div class="card"><div class="l">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('')+'</div>';
   // イニング別の得点・失点（試合結果シートの得点内訳・失点内訳から）
-  var IF=[],IA=[],ng=0;g.forEach(function(r){var f=String(r['得点内訳']||'').trim(),x=String(r['失点内訳']||'').trim();if(!f&&!x)return;ng++;
+  var IF=[],IA=[],ng=0,nf=0,na=0;g.forEach(function(r){var f=String(r['得点内訳']||'').trim(),x=String(r['失点内訳']||'').trim();if(!f&&!x)return;ng++;if(f)nf++;if(x)na++;
     f.split(/[-,、・\s]+/).forEach(function(v,i){if(v!=='')IF[i]=(IF[i]||0)+num(v);});x.split(/[-,、・\s]+/).forEach(function(v,i){if(v!=='')IA[i]=(IA[i]||0)+num(v);});});
-  if(ng){var nI=Math.max(7,IF.length,IA.length),ci='56px repeat('+nI+',minmax(0,1fr))';
-    h+='<h3>イニング別の得点・失点（'+ng+'試合）</h3><div class="box"><div class="row hd r" '+grid(ci)+'><span style="text-align:left">回</span>';for(var i=0;i<nI;i++)h+='<span>'+(i+1)+'</span>';h+='</div>';
-    h+='<div class="row r" '+grid(ci)+'><span style="text-align:left" class="g">得点</span>';for(i=0;i<nI;i++)h+='<span class="b">'+(IF[i]||0)+'</span>';h+='</div>';
-    h+='<div class="row r" '+grid(ci)+'><span style="text-align:left" class="g">失点</span>';for(i=0;i<nI;i++)h+='<span class="b'+((IA[i]||0)>=5?' red':'')+'">'+(IA[i]||0)+'</span>';h+='</div></div>';}
+  if(ng){var nI=Math.max(7,IF.length,IA.length),ci='56px repeat('+nI+',minmax(0,1fr)) 34px',sm=function(a){var t=0;a.forEach(function(v){t+=v||0;});return t;};
+    h+='<h3>イニング別の得点・失点</h3><div class="box"><div class="row hd r" '+grid(ci)+'><span style="text-align:left">回</span>';for(var i=0;i<nI;i++)h+='<span>'+(i+1)+'</span>';h+='<span>計</span></div>';
+    h+='<div class="row r" '+grid(ci)+'><span style="text-align:left" class="g">得点</span>';for(i=0;i<nI;i++)h+='<span class="b">'+(IF[i]||0)+'</span>';h+='<span class="b">'+sm(IF)+'</span></div>';
+    h+='<div class="row r" '+grid(ci)+'><span style="text-align:left" class="g">失点</span>';for(i=0;i<nI;i++)h+='<span class="b'+((IA[i]||0)>=5?' red':'')+'">'+(IA[i]||0)+'</span>';h+='<span class="b">'+sm(IA)+'</span></div></div>';if(nf<g.length||na<g.length)h+='<div class="note">回ごとの内訳が入っている試合だけの合計です（得点'+nf+'試合・失点'+na+'試合／全'+g.length+'試合）。そのため上の総得点・総失点とは合いません。</div>';}
   var G=gameRows();if(ST.gk)G.sort(gcmp(ST.gk,ST.gd));
   var c='44px 96px 52px 36px 50px repeat(11,minmax(44px,1fr))';
   h+='<h3>試合結果</h3><div class="box scroll"><div style="min-width:880px"><div class="row hd r" '+grid(c)+'>'+GCOLS.map(function(c,i){return '<span data-k="'+c[0]+'" class="'+(ST.gk===c[0]?'on':'')+'" style="'+(i<3?'text-align:left':'')+'" onclick="sortG(\''+c[0]+'\')">'+c[1]+(ST.gk===c[0]?(ST.gd<0?'▼':'▲'):'')+'</span>';}).join('')+'</div>';
