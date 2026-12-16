@@ -38,7 +38,7 @@ h2{font-size:16px;margin:0}h3{font-size:14px;margin:6px 0 0}
 .card{background:#fff;border:1px solid #DADCE0;border-radius:6px;padding:7px 9px}
 .card .l{font-size:11px;color:#3C4043}.card .v{font-size:19px;font-weight:700}
 .ev{background:#fff;border:1px solid #DADCE0;border-left:4px solid #F97709;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}
-.ev .d{font-size:15px;font-weight:700}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#1A1A1A;color:#fff;margin-right:6px}
+.ev .d{font-size:18px;font-weight:700}.ev .op{font-size:15px;font-weight:600}.ev .pl{font-size:16px;font-weight:700;color:#202124}.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#1A1A1A;color:#fff;margin-right:6px}
 .tag.o{background:#F97709;color:#1A1A1A}
 select.pick{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;background:#fff;font-size:14px;padding:0 8px;font-family:inherit}
 .scroll{overflow-x:auto}.me{background:#FFF1E5;font-weight:700}
@@ -51,10 +51,10 @@ select.pick{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;backgr
 .me-bar .t{font-weight:700;font-size:14px}.alert{background:#B3261E;color:#fff;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:700}
 .st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
 .st.none{background:#FDECEA;color:#B3261E}.st.tent{background:#FFF1E5;color:#A33A00}.st.ok{background:#E6F4EA;color:#137333}.st.off{background:#F1F3F4;color:#3C4043}
-.opts{display:flex;flex-wrap:wrap;gap:6px}.opt{flex:1 1 auto;min-width:64px;height:40px;border:1px solid #DADCE0;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;padding:0 8px}
-.opt.on{background:#F97709;border-color:#F97709;color:#1A1A1A;font-weight:700}
-.send{height:44px;border:0;border-radius:8px;background:#F97709;color:#1A1A1A;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.send:disabled{opacity:.5}.memo{height:38px;border:1px solid #DADCE0;border-radius:8px;padding:0 10px;font:inherit;font-size:13px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opt{height:52px;border:2px solid #9AA0A6;border-radius:10px;background:#fff;font:inherit;font-size:16px;font-weight:700;color:#202124;cursor:pointer;padding:0 6px}
+.opt.on{background:#F97709;border-color:#1A1A1A;color:#1A1A1A}.opt.on::before{content:'✓ '}
+.send{height:52px;border:0;border-radius:10px;background:#F97709;color:#1A1A1A;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.send:disabled{opacity:.5}.memo{height:46px;border:2px solid #DADCE0;border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 .cancel{background:#B3261E;color:#fff;font-weight:700;border-radius:6px;padding:6px 10px;font-size:13px}
 .cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:#3C4043}.cnt b{display:block;font-size:16px;color:#202124}
 details summary{font-size:12px;color:#3C4043;cursor:pointer}.who{font-size:12px;line-height:1.7}
@@ -207,8 +207,8 @@ function evCard(r){
   var id=r['予定ID'],ump=r['審判当番']&&r['審判当番']!=='なし'&&r['審判当番']!=='-';
   var h='<div class="ev" id="ev-'+esc(id)+'"><div><span class="tag">'+esc(r['種類']||'予定')+'</span>'+(ump?'<span class="tag o">審判当番</span>':'')+(canceled(r)?'<span class="cancel">中止</span>':'')+'</div>'
    +'<div class="d">'+md(r['日付'])+wd(r['日付'])+(r['開始']&&r['開始']!=='-'?'　'+esc(r['開始']):'')+'</div>'
-   +(r['相手']&&r['相手']!=='-'?'<div>'+esc(r['相手'])+'</div>':'')
-   +(r['球場']&&r['球場']!=='-'?'<div class="g">'+esc(r['球場'])+'</div>':'');
+   +(r['相手']&&r['相手']!=='-'?'<div class="op">'+esc(r['相手'])+'</div>':'')
+   +(r['球場']&&r['球場']!=='-'?'<div class="pl">'+esc(r['球場'])+'</div>':'');
   if(canceled(r))return h+'<div class="red">この予定は中止です'+(r['状態']!=='中止'?'（'+esc(r['状態'])+'）':'')+'</div></div>';
   h+=calLinks(r);
   if(!takesAtt(r))return h+'</div>';
@@ -226,9 +226,9 @@ function evCard(r){
   if(ME.name){
     var mine=A[ME.name],d=DRAFT[id]||{status:mine?mine['回答']:'',ump:mine?mine['審判']:'',memo:mine?mine['ひとこと']:''};DRAFT[id]=d;
     h+='<div style="border-top:1px solid #F1F3F4;padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:8px">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center"><b>あなたの回答</b><span class="st '+stClass(mine&&mine['回答'])+'">'+(mine?mine['回答']:'未回答')+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">あなたの回答</b><span class="st '+stClass(mine&&mine['回答'])+'">'+(mine?mine['回答']:'未回答')+'</span></div>'
       +'<div class="opts">'+['出場','出場（仮）','欠席','未定'].map(function(v){return '<button class="opt'+(d.status===v?' on':'')+'" onclick="setD(\''+id+'\',\'status\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
-    if(ump)h+='<div style="font-size:12px;color:#3C4043">審判を担当できますか</div><div class="opts">'+['主審できる','塁審できる','できない'].map(function(v){return '<button class="opt'+(d.ump===v?' on':'')+'" onclick="setD(\''+id+'\',\'ump\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
+    if(ump)h+='<div style="font-size:14px;font-weight:700;color:#3C4043">審判を担当できますか</div><div class="opts">'+['主審できる','塁審できる','できない'].map(function(v){return '<button class="opt'+(d.ump===v?' on':'')+'" onclick="setD(\''+id+'\',\'ump\',\''+v+'\')">'+v+'</button>';}).join('')+'</div>';
     h+='<input class="memo" placeholder="ひとこと（例：30分ほど遅れます）" value="'+esc(d.memo||'')+'" oninput="DRAFT[\''+id+'\'].memo=this.value">'
       +'<button class="send" '+(d.status?'':'disabled')+' onclick="sendAns(\''+id+'\',this)">'+(mine?'回答を変更する':'回答する')+'</button></div>';
   }
