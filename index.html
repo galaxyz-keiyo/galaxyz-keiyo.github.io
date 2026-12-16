@@ -201,7 +201,7 @@ function calLinks(r){var m=String(r['日付']).match(/(\d{4})\/(\d{1,2})\/(\d{1,
   var t=String(r['開始']||'').match(/(\d{1,2}):(\d{2})/),p2=function(n){return (n<10?'0':'')+n;},dt;
   if(t){var s=new Date(+m[1],m[2]-1,+m[3],+t[1],+t[2]),e=new Date(s.getTime()+2*3600000),f=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';};dt=f(s)+'/'+f(e);}
   else{var d1=new Date(+m[1],m[2]-1,+m[3]),d2=new Date(+m[1],m[2]-1,+m[3]+1),g=function(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());};dt=g(d1)+'/'+g(d2);}
-  var title='GALAXYZ '+(r['種類']||'予定')+(r['相手']&&r['相手']!=='-'?' vs '+r['相手']:'');
+  var title='GALAXYZ '+(r['種類']||'予定')+(r['相手']&&r['相手']!=='-'?' vs '+r['相手']:'')+(meet(r)?'（集合'+meet(r)+'）':'');
   var gu='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+dt+'&ctz=Asia/Tokyo'+(r['球場']&&r['球場']!=='-'?'&location='+encodeURIComponent(r['球場']):'')+'&details='+encodeURIComponent('出欠の回答：https://liff.line.me/'+LIFF_ID+'?p=schedule');
   var iu=ICS+'&id='+encodeURIComponent(r['予定ID']);
   return '<div style="font-size:12px;color:#3C4043">この予定だけカレンダーに追加：<a href="#" onclick="openOut(\''+iu+'\');return false">iPhone</a>／<a href="#" onclick="openOut(\''+gu.replace(/'/g,'%27')+'\');return false">Google</a></div>';}
@@ -394,7 +394,7 @@ function vStats(){
     +ps.slice().sort(function(a,b){return (num(RO(a.名前)['背番号'])||999)-(num(RO(b.名前)['背番号'])||999);}).map(function(p){return '<option value="'+esc(p.名前)+'"'+(p.名前===ST.sel?' selected':'')+'>'+esc(noName(p.名前))+'</option>';}).join('')+'</select></label>';
   h+='<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
     +card('打数',d0(me.打数))+card('安打',d0(me.安打))+card('打率',cell(me,'打率'))+card('出塁率',cell(me,'出塁率'))
-    +card('打点',d0(me.打点))+card('盗塁',d0(me.盗塁))+card('本塁打',d0(me.本塁打))+card('得点圏打率',cell(me,'得点圏打率'));
+    +card('打点',d0(me.打点))+card('盗塁',d0(me.盗塁))+card('本塁打',d0(me.本塁打))+card('得点圏',cell(me,'得点圏打率'));
   var pc=me.アウト>0;
   h+=card('防御率',cell(me,'防御率'))+card('失点',pc?d0(me.失点):'–')+card('奪三振',pc?d0(me.奪三振):'–')+card('与四死球',pc?d0(me.与四球+me.与死球):'–')+'</div>';
   var pos=posOf(ST.sel);if(pos)h+='<div class="note">'+pos+'</div>';
