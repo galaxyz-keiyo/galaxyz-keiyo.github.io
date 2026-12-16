@@ -57,7 +57,7 @@ select.pick{height:36px;flex:1;border:1px solid #DADCE0;border-radius:6px;backgr
 .send:disabled{opacity:.5}.memo{height:46px;border:2px solid #DADCE0;border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 .cancel{background:#B3261E;color:#fff;font-weight:700;border-radius:6px;padding:6px 10px;font-size:13px}
 .cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:#3C4043}.cnt b{display:block;font-size:16px;color:#202124}
-details summary{font-size:12px;color:#3C4043;cursor:pointer}.who{font-size:12px;line-height:1.7}
+details summary{font-size:14px;color:#3C4043;cursor:pointer;padding:3px 0}.who{font-size:14px;line-height:1.7}
 .load{padding:40px;text-align:center;color:#3C4043;font-size:13px}
 </style>
 </head>
@@ -226,9 +226,8 @@ function evCard(r){
   h+='<div class="cnt"><div><b class="'+(c['出場']<=11?'red':'')+'">'+c['出場']+'</b>出場</div><div><b>'+c['出場（仮）']+'</b>出場（仮）</div><div><b>'+c['欠席']+'</b>欠席</div><div><b>'+c['未定']+'</b>未定</div><div><b class="'+(none.length?'red':'')+'">'+none.length+'</b>未回答</div></div>';
   if(staff.length)h+='<div style="font-size:14px">'+staff.map(function(n){var a=A[n],v=a&&a['回答'];return esc(RO(n)['区分']||'')+' '+esc(fullName(n))+'：<span class="st '+stClass(v)+'">'+(v||'未回答')+'</span>';}).join('　')+'<span class="g" style="font-size:12px">（人数には数えません）</span></div>';
   if(ump)h+='<div class="g" style="font-size:12px">審判できる（出場・出場（仮）のうち）：主審'+up+'人／塁審'+ub+'人</div>';
+  ['出場','出場（仮）','欠席','未定'].forEach(function(st){var L=mem.filter(function(n){return A[n]&&A[n]['回答']===st;});if(L.length)h+='<details><summary>'+st+'の人（'+L.length+'人）</summary><div class="who">'+L.map(esc).join('、')+'</div></details>';});
   if(none.length)h+='<details><summary>未回答の人（'+none.length+'人）</summary><div class="who">'+none.map(esc).join('、')+'</div></details>';
-  var tent=mem.filter(function(n){return A[n]&&A[n]['回答']==='出場（仮）';});
-  if(tent.length)h+='<details><summary>出場（仮）の人（'+tent.length+'人）</summary><div class="who">'+tent.map(esc).join('、')+'</div></details>';
   // 自分の回答
   if(ME.name){
     var mine=A[ME.name],d=DRAFT[id]||{status:mine?mine['回答']:'',ump:mine?mine['審判']:'',memo:mine?mine['ひとこと']:''};DRAFT[id]=d;
