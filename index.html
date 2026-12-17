@@ -111,7 +111,9 @@ var FZ=[['標準',1],['大',1.25],['特大',1.45]],FI=1;try{var s=localStorage.g
 function fzApply(){document.documentElement.style.setProperty('--z',FZ[FI][1]);document.documentElement.classList.toggle('xl',FI===2);var b=document.getElementById('fz');if(b)b.textContent='文字 '+FZ[FI][0];}
 function fzNext(){FI=(FI+1)%FZ.length;try{localStorage.setItem('gx_fz',FI);}catch(e){}fzApply();}
 function setYear(y){YEAR=y;try{localStorage.setItem('gx_year',y);}catch(e){}render();}
-function render(){nav();var m=document.getElementById('main');if(!D){m.innerHTML='<div class="load">読み込み中…</div>';return;}
+function render(){nav();var m=document.getElementById('main');
+  if(!D){m.innerHTML=ME.ready&&ME.err?'<div class="alert" style="display:flex;flex-direction:column;gap:8px;margin:16px">'+ME.err+'LINEのメニューから開き直してください。<button class="send" onclick="location.reload()">開き直す</button></div>':(ME.ready&&!ME.inLine?'<div class="box empty" style="margin:16px">このページは、LINEの「GALAXYZ公式」のトーク画面の下にあるメニューから開いてください。</div>':'<div class="load">読み込み中…</div>');return;}
+  if(D.limited){m.innerHTML='<div style="padding:16px">'+(ME.err?'<div class="alert">'+ME.err+'</div>':vRegister())+'<div class="box empty" style="margin-top:16px">名前を登録すると、予定・出欠・成績が見られます。</div></div>';return;}
   m.innerHTML=({schedule:vSchedule,news:vNews,team:vTeam,players:vPlayers,stats:vStats}[TAB]||vSchedule)();}
 
 function years(){
@@ -252,7 +254,7 @@ function vRegister(){
 function api(body){return fetch(API.replace('?format=json',''),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
 function doRegister(btn){var n=document.getElementById('regname').value;if(!n)return;
   if(!confirm(fullName(n)+' で登録します。よろしいですか？'))return;
-  btn.disabled=true;api({action:'register',idToken:ME.token,name:n}).then(function(o){if(o.ok){ME.name=o.name;render();}else{alert(o.error);btn.disabled=false;}}).catch(function(){alert('通信できませんでした');btn.disabled=false;});}
+  btn.disabled=true;api({action:'register',idToken:ME.token,name:n}).then(function(o){if(o.ok){ME.name=o.name;boot();}else{alert(o.error);btn.disabled=false;}}).catch(function(){alert('通信できませんでした');btn.disabled=false;});}
 function sendAns(id,btn){var d=DRAFT[id];btn.disabled=true;btn.textContent='送信中…';
   api({action:'answer',idToken:ME.token,id:id,status:d.status,ump:d.ump||'',memo:d.memo||''}).then(function(o){
     if(!o.ok){alert(o.error);render();return;}
@@ -261,6 +263,9 @@ function sendAns(id,btn){var d=DRAFT[id];btn.disabled=true;btn.textContent='送�
     render();var e=document.getElementById('ev-'+id);if(e)e.scrollIntoView({block:'nearest'});
   }).catch(function(){alert('通信できませんでした。電波のよいところでもう一度押してください');render();});}
 
+function boot(){return api({action:'boot',idToken:ME.token}).then(function(o){
+  if(o.ok){ME.name=o.name;if(o.data){var t=JSON.stringify(o.data);load(t);try{localStorage.setItem('gx_data3',t);}catch(e){}}else if(o.limited){try{localStorage.removeItem('gx_data3');}catch(e){}load(o.limited);}}
+  else ME.err='本人確認ができませんでした。';ME.ready=true;render();}).catch(function(){ME.err='通信できませんでした。';ME.ready=true;render();});}
 function initLiff(){
   if(!LIFF_ID||!window.liff){ME.ready=true;render();return;}
   liff.init({liffId:LIFF_ID}).then(function(){
@@ -269,7 +274,7 @@ function initLiff(){
     ME.token=liff.getIDToken();
     var dec=liff.getDecodedIDToken&&liff.getDecodedIDToken();
     if(dec&&dec.exp&&dec.exp*1000<Date.now()+60000&&!/relogin=1/.test(location.search)){liff.logout();liff.login({redirectUri:location.href+(location.search?'&':'?')+'relogin=1'});return;}
-    return api({action:'whoami',idToken:ME.token}).then(function(o){if(o.ok)ME.name=o.name;else ME.err='本人確認ができませんでした。';ME.ready=true;render();}).catch(function(){ME.err='通信できませんでした。';ME.ready=true;render();});
+    return boot();
   }).catch(function(){ME.ready=true;render();});
 }
 
@@ -440,8 +445,6 @@ function load(s){D=typeof s==='string'?JSON.parse(s):s;
   document.getElementById('upd').textContent=D.updated?D.updated+' 更新':'';render();}
 fzApply();nav();initLiff();
 try{var c=localStorage.getItem('gx_data3');if(c)load(c);}catch(e){}
-fetch(API).then(function(r){return r.text();}).then(function(t){load(t);try{localStorage.setItem('gx_data3',t);}catch(e){}})
- .catch(function(){if(!D)document.getElementById('main').innerHTML='<div class="load">読み込めませんでした。少し待って開き直してください。</div>';});
 </script>
 </body>
 </html>
